@@ -44,6 +44,18 @@ Download the signed APK directly from [**Releases**](https://github.com/RixusDev
 - **Silent blocking:** rejects calls without ringing or missed-call notifications (with an option to hide them from the system call log).
 - **Built-in rule tester:** simulate any phone number directly in the app to verify your rules.
 
+## FAQ
+
+### 1. How do I test my blocking rules safely?
+Use the **Testar Número** (Rule Tester) card directly in the app. Enter any phone number (e.g., `03031234567`) and tap **Testar agora** to simulate whether it would be blocked or permitted under your current rules without needing to make actual test calls.
+
+### 2. What happens if a number is in both the whitelist and blacklist?
+**The whitelist always takes priority.** If a number or prefix is added to your whitelist, Escudo Spam will always permit the call, even if it matches blacklist rules, blocked area codes (DDDs), or spam prefixes.
+
+### 3. How do I change the default Call Screening app back or uninstall Escudo Spam?
+- **To change the default app:** Go to Android **Settings > Apps > Default apps > Caller ID & spam app** (or Call screening app) and select another app or Phone.
+- **To uninstall:** You can uninstall Escudo Spam normally from your device's home screen or Android **Settings > Apps > Escudo Spam > Uninstall**. Android will automatically restore the default system call screener.
+
 ## Building from Source
 
 The app compiles directly with OpenJDK 17 and the Android SDK (`platforms;android-35` and `build-tools;35.0.0`), without Gradle:

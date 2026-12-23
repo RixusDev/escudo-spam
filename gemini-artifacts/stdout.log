@@ -1,0 +1,119 @@
+{
+  "session_id": "eedb7cfd-0c8c-4852-94b6-dcccbf745d1f",
+  "response": "Adicionada uma seção de FAQ em ambos os arquivos `README.md` (inglês) e `README.pt-BR.md` (português), cobrindo:\n1. Como verificar regras de bloqueio com segurança usando o simulador/testador de regras embutido.\n2. A confirmação de que a lista branca (whitelist) sempre possui prioridade sobre as regras de bloqueio.\n3. Como alterar o aplicativo padrão de triagem de chamadas (Call Screening) ou desinstalar o Escudo Spam no Android.",
+  "stats": {
+    "models": {
+      "gemini-3.5-flash-lite": {
+        "api": {
+          "totalRequests": 9,
+          "totalErrors": 0,
+          "totalLatencyMs": 26037,
+          "errorsByType": {}
+        },
+        "tokens": {
+          "input": 47190,
+          "prompt": 129553,
+          "candidates": 1405,
+          "total": 133857,
+          "cached": 82363,
+          "thoughts": 2899,
+          "tool": 0
+        },
+        "roles": {
+          "main": {
+            "totalRequests": 9,
+            "totalErrors": 0,
+            "totalLatencyMs": 26037,
+            "tokens": {
+              "input": 47190,
+              "prompt": 129553,
+              "candidates": 1405,
+              "total": 133857,
+              "cached": 82363,
+              "thoughts": 2899,
+              "tool": 0
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "totalCalls": 12,
+      "totalSuccess": 11,
+      "totalFail": 1,
+      "totalDurationMs": 107,
+      "totalDecisions": {
+        "accept": 11,
+        "reject": 0,
+        "modify": 0,
+        "auto_accept": 0
+      },
+      "byName": {
+        "read_file": {
+          "count": 7,
+          "success": 7,
+          "fail": 0,
+          "durationMs": 63,
+          "decisions": {
+            "accept": 7,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "grep_search": {
+          "count": 1,
+          "success": 1,
+          "fail": 0,
+          "durationMs": 20,
+          "decisions": {
+            "accept": 1,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "update_topic": {
+          "count": 1,
+          "success": 0,
+          "fail": 1,
+          "durationMs": 0,
+          "decisions": {
+            "accept": 0,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "replace": {
+          "count": 2,
+          "success": 2,
+          "fail": 0,
+          "durationMs": 18,
+          "decisions": {
+            "accept": 2,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "write_file": {
+          "count": 1,
+          "success": 1,
+          "fail": 0,
+          "durationMs": 6,
+          "decisions": {
+            "accept": 1,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        }
+      }
+    },
+    "files": {
+      "totalLinesAdded": 31,
+      "totalLinesRemoved": 0
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Build artifacts
+build/
+*.apk
+*.ap_
+*.dex
+*.class
+
+# Signing keys (never commit private keys)
+*.keystore
+*.jks
+*.p12
+
+# Local / OS / IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+local.properties

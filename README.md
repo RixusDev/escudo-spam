@@ -1,53 +1,65 @@
 # Escudo Spam
 
-Bloqueador local e leve (~25 KB) de chamadas de telemarketing e spam para Android (API 29+), construído sobre a API oficial `CallScreeningService`, sem dependências externas e com foco total em privacidade.
+**English** | [Português (BR)](README.pt-BR.md)
+
+A lightweight (~25 KB), 100% offline, open-source call spam blocker for Android (API 29+), built on Android's official `CallScreeningService` API with zero external dependencies and zero requested permissions.
 
 <p align="center">
-  <img src="docs/preview.png" alt="Interface do Escudo Spam v1.2" width="320" />
+  <img src="docs/preview.png" alt="Escudo Spam v1.2 UI preview" width="320" />
 </p>
 
-## Download (APK pronto)
+## Transparency & Development Note
 
-Baixe o APK assinado diretamente na página de [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest):
+This project was created with **AI assistance** to solve a real personal annoyance (daily telemarketing calls without wanting to grant contacts or internet access to closed-source caller ID apps).
 
-1. Baixe `escudo-spam.apk` na release mais recente.
-2. Instale no celular Android (Android 10+ / API 29+).
-3. Abra o **Escudo Spam** e toque em **Ativar como Bloqueador Padrão**.
+Because of that, the codebase is intentionally kept **minimal and easy to audit**:
+- Only **4 pure Java source files** (`MainActivity`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamPrefs`)
+- **No third-party libraries**, no Gradle wrapper bloat, no analytics, and no trackers
+- **0 permissions** in `AndroidManifest.xml` — the Android OS itself enforces that the app cannot access the network or your contacts
 
-## Privacidade e Segurança
+Code reviews, bug reports, and pull requests are very welcome.
 
-- **Zero permissões solicitadas:** não pede acesso à internet (`INTERNET`), contatos (`READ_CONTACTS`) nem localização.
-- **100% offline:** todas as regras e históricos ficam armazenados localmente em `SharedPreferences` com `MODE_PRIVATE`.
-- **Hardened:** `android:allowBackup="false"` e `android:debuggable="false"`.
-- **Serviço protegido:** `SpamCallScreeningService` exige `android.permission.BIND_SCREENING_SERVICE` (apenas o Android Telecom pode invocá-lo).
-- **Código pequeno e auditável:** apenas 4 arquivos Java puros, sem SDKs de terceiros, analytics ou rastreadores.
+## Download (Prebuilt APK)
 
-## Recursos
+Download the signed APK directly from [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest):
 
-- **Resumo de Proteção:** contador de chamadas bloqueadas no dia (reseta automaticamente à meia-noite), total acumulado e registro da última chamada analisada.
-- **Prefixos de spam:** bloqueio configurável por prefixo (padrão seguro: `0303`, podendo adicionar faixas de centrais como `114000`, `113000`, etc.) com normalização automática de números brasileiros (`+55`, código de operadora `0XX`, etc.).
-- **DDDs bloqueados:** bloqueio opcional por DDD.
-- **Privados / ocultos:** opção para rejeitar chamadas sem identificação.
-- **Lista Negra e Lista Branca:** a lista branca sempre tem prioridade.
-- **Bloqueio silencioso:** rejeita sem tocar e sem notificação de chamada perdida (com opção de ocultar do registro do Telefone).
-- **Simulador embutido:** teste qualquer número direto na tela do app para validar suas regras.
+1. Download `escudo-spam.apk` from the latest release (SHA-256 checksum is included in the release notes).
+2. Install it on your Android device (Android 10+ / API 29+).
+3. Open **Escudo Spam** and tap **Ativar como Bloqueador Padrão** to set it as the default Call Screening app.
 
-## Como compilar do zero
+## Privacy & Security
 
-O projeto compila diretamente com OpenJDK 17 e Android SDK (`platforms;android-35` e `build-tools;35.0.0`), sem precisar de Gradle:
+- **Zero permissions requested:** does not declare `INTERNET`, `READ_CONTACTS`, or location permissions.
+- **100% offline:** all rules and blocked-call history stay locally in `SharedPreferences` (`MODE_PRIVATE`).
+- **Hardened manifest:** `android:allowBackup="false"` and `android:debuggable="false"`.
+- **Protected service:** `SpamCallScreeningService` requires `android.permission.BIND_SCREENING_SERVICE` (only the Android Telecom system service can bind to it).
+
+## Features
+
+- **Protection Summary:** daily blocked-call counter (resets automatically at midnight), all-time total, and timestamp of the last screened incoming call.
+- **Configurable spam prefixes:** ships with a safe default (`0303`, Brazil's Anatel telemarketing prefix) and lets you add call-center blocks (e.g. `114000`, `113000`) with automatic Brazilian number normalization (`+55`, carrier codes `0XX`, etc.).
+- **Blocked area codes (DDDs):** optional area-code blocking.
+- **Private / hidden callers:** optional toggle to reject calls without caller ID.
+- **Blacklist & Whitelist:** whitelist always takes priority.
+- **Silent blocking:** rejects calls without ringing or missed-call notifications (with an option to hide them from the system call log).
+- **Built-in rule tester:** simulate any phone number directly in the app to verify your rules.
+
+## Building from Source
+
+The app compiles directly with OpenJDK 17 and the Android SDK (`platforms;android-35` and `build-tools;35.0.0`), without Gradle:
 
 ```bash
-JAVA_HOME=/caminho/para/jdk17 ANDROID_SDK_ROOT=/caminho/para/android-sdk ./build.sh
+JAVA_HOME=/path/to/jdk17 ANDROID_SDK_ROOT=/path/to/android-sdk ./build.sh
 ```
 
-O script gera e assina o APK em `build/escudo-spam.apk` (criando uma keystore local `escudo-spam.keystore` ignorada pelo Git).
+The script outputs a signed APK at `build/escudo-spam.apk` (generating a local `escudo-spam.keystore` ignored by Git).
 
-### Instalar via ADB
+### Install via ADB
 
 ```bash
 adb install -r build/escudo-spam.apk
 ```
 
-## Licença
+## License
 
-Distribuído sob a licença [MIT](LICENSE).
+Distributed under the [MIT License](LICENSE).

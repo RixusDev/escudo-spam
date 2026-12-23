@@ -1,6 +1,18 @@
 # Escudo Spam
 
-Bloqueador local e leve de chamadas de telemarketing e spam para Android (API 29+), construído sobre a API oficial `CallScreeningService`, sem dependências externas e com foco em privacidade.
+Bloqueador local e leve (~25 KB) de chamadas de telemarketing e spam para Android (API 29+), construído sobre a API oficial `CallScreeningService`, sem dependências externas e com foco total em privacidade.
+
+<p align="center">
+  <img src="docs/preview.png" alt="Interface do Escudo Spam v1.2" width="320" />
+</p>
+
+## Download (APK pronto)
+
+Baixe o APK assinado diretamente na página de [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest):
+
+1. Baixe `escudo-spam.apk` na release mais recente.
+2. Instale no celular Android (Android 10+ / API 29+).
+3. Abra o **Escudo Spam** e toque em **Ativar como Bloqueador Padrão**.
 
 ## Privacidade e Segurança
 
@@ -8,18 +20,19 @@ Bloqueador local e leve de chamadas de telemarketing e spam para Android (API 29
 - **100% offline:** todas as regras e históricos ficam armazenados localmente em `SharedPreferences` com `MODE_PRIVATE`.
 - **Hardened:** `android:allowBackup="false"` e `android:debuggable="false"`.
 - **Serviço protegido:** `SpamCallScreeningService` exige `android.permission.BIND_SCREENING_SERVICE` (apenas o Android Telecom pode invocá-lo).
+- **Código pequeno e auditável:** apenas 4 arquivos Java puros, sem SDKs de terceiros, analytics ou rastreadores.
 
 ## Recursos
 
 - **Resumo de Proteção:** contador de chamadas bloqueadas no dia (reseta automaticamente à meia-noite), total acumulado e registro da última chamada analisada.
-- **Prefixos de spam:** bloqueio configurável por prefixo (padrão seguro: `0303`, podendo adicionar faixas de centrais como `282102`, `314146`, etc.) com normalização automática de números brasileiros (`+55`, operadora `0XX`, etc.).
+- **Prefixos de spam:** bloqueio configurável por prefixo (padrão seguro: `0303`, podendo adicionar faixas de centrais como `114000`, `113000`, etc.) com normalização automática de números brasileiros (`+55`, código de operadora `0XX`, etc.).
 - **DDDs bloqueados:** bloqueio opcional por DDD.
 - **Privados / ocultos:** opção para rejeitar chamadas sem identificação.
-- **Lista Negra e Lista Branca:** lista branca sempre tem prioridade.
+- **Lista Negra e Lista Branca:** a lista branca sempre tem prioridade.
 - **Bloqueio silencioso:** rejeita sem tocar e sem notificação de chamada perdida (com opção de ocultar do registro do Telefone).
 - **Simulador embutido:** teste qualquer número direto na tela do app para validar suas regras.
 
-## Como compilar
+## Como compilar do zero
 
 O projeto compila diretamente com OpenJDK 17 e Android SDK (`platforms;android-35` e `build-tools;35.0.0`), sem precisar de Gradle:
 
@@ -35,4 +48,6 @@ O script gera e assina o APK em `build/escudo-spam.apk` (criando uma keystore lo
 adb install -r build/escudo-spam.apk
 ```
 
-Depois, abra o **Escudo Spam** no celular e toque em **Ativar como Bloqueador Padrão**.
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE).

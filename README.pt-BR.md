@@ -31,7 +31,7 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 
 > **Testado em:** Samsung Galaxy S23 FE (Android 16 / One UI). Deve funcionar em qualquer aparelho com Android 10+ (API 29+), podendo variar conforme o filtro nativo e a gestão de bateria da fabricante.
 >
-> **Idiomas:** Interface automática em **Português (BR)** e **Inglês**, de acordo com o idioma do seu Android.
+> **Idiomas e Regiões:** Interface automática em **Português (BR)** e **Inglês**, de acordo com o idioma do seu Android. Funciona com números **brasileiros e internacionais** — suporta prefixos/códigos de país globais (ex.: `0303`, `1800`, `44`), DDDs brasileiros de 2 dígitos (`+55`, operadora `0XX`), códigos de área de 3 dígitos dos EUA/Canadá (`+1 NXX...`) e lista negra/branca por correspondência exata ou sufixo. O prefixo `0303` vem pré-preenchido automaticamente no Brasil (`BR`) e vazio em outras regiões.
 
 ### Como atualizar
 
@@ -60,8 +60,8 @@ Para garantir que o **Escudo Spam** funcione corretamente e entender quando o co
 ## Recursos
 
 - **Resumo de Proteção:** contador de chamadas bloqueadas no dia (reseta automaticamente à meia-noite), total acumulado e registro da última chamada analisada.
-- **Prefixos de spam:** bloqueio configurável por prefixo (padrão seguro: `0303`, podendo adicionar faixas de centrais como `114000`, `113000`, etc.) com normalização automática de números brasileiros (`+55`, código de operadora `0XX`, etc.).
-- **DDDs bloqueados:** bloqueio opcional por DDD.
+- **Prefixos de spam:** bloqueio configurável para qualquer prefixo ou código de país (ex.: `0303`, `1800`, `44` ou faixas de centrais como `114000`), com normalização automática de números brasileiros (`+55`, operadora `0XX`) e norte-americanos (`+1`).
+- **DDDs / Códigos de área bloqueados:** suporta tanto **DDDs brasileiros de 2 dígitos** (ex.: `11`, `21`) quanto **códigos de área de 3 dígitos dos EUA/Canadá** (ex.: `415`, `800`).
 - **Privados / ocultos:** opção para rejeitar chamadas sem identificação.
 - **Lista Negra e Lista Branca:** a lista branca sempre tem prioridade.
 - **Bloqueio silencioso:** rejeita sem tocar e sem notificação de chamada perdida (com opção de ocultar do registro do Telefone).

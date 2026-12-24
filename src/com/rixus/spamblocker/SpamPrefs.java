@@ -31,8 +31,12 @@ public class SpamPrefs {
     private static final String KEY_LAST_SCREENED = "last_screened_info";
 
     private static final String LEGACY_DEFAULT_PREFIXES = "0303, 0300, 0800, 4004, 4003, 4020, 3003";
-    public static final String DEFAULT_PREFIXES = "0303";
+    public static final String DEFAULT_PREFIXES_BR = "0303";
     private static final int MAX_HISTORY = 100;
+
+    public static String defaultPrefixesForLocale() {
+        return "BR".equalsIgnoreCase(Locale.getDefault().getCountry()) ? DEFAULT_PREFIXES_BR : "";
+    }
 
     private final Context appContext;
     private final SharedPreferences prefs;
@@ -67,10 +71,11 @@ public class SpamPrefs {
     }
 
     public String getPrefixesRaw() {
-        String saved = prefs.getString(KEY_PREFIXES, DEFAULT_PREFIXES);
+        String defaultVal = defaultPrefixesForLocale();
+        String saved = prefs.getString(KEY_PREFIXES, defaultVal);
         if (LEGACY_DEFAULT_PREFIXES.equals(saved)) {
-            setPrefixesRaw(DEFAULT_PREFIXES);
-            return DEFAULT_PREFIXES;
+            setPrefixesRaw(defaultVal);
+            return defaultVal;
         }
         return saved;
     }

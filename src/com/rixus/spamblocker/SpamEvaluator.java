@@ -32,7 +32,29 @@ public class SpamEvaluator {
                 || presentation == TelecomManager.PRESENTATION_UNKNOWN;
 
         SpamRulesEngine.Result result = SpamRulesEngine.evaluate(rules, rawNumber, presentationPrivate);
-        return new Result(result.shouldBlock, result.reason);
+        return new Result(result.shouldBlock, formatReason(context, result));
+    }
+
+    private static String formatReason(Context context, SpamRulesEngine.Result result) {
+        switch (result.reasonCode) {
+            case DISABLED:
+                return context.getString(R.string.reason_disabled);
+            case PRIVATE_BLOCKED:
+                return context.getString(R.string.reason_private_blocked);
+            case PRIVATE_ALLOWED:
+                return context.getString(R.string.reason_private_allowed);
+            case WHITELIST:
+                return context.getString(R.string.reason_whitelist);
+            case BLACKLIST:
+                return context.getString(R.string.reason_blacklist);
+            case PREFIX:
+                return context.getString(R.string.reason_prefix, result.detail);
+            case DDD:
+                return context.getString(R.string.reason_ddd, result.detail);
+            case NONE:
+            default:
+                return context.getString(R.string.reason_none);
+        }
     }
 
     public static String toNationalBrDigits(String digits) {

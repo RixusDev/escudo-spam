@@ -29,6 +29,12 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 2. Instale no celular Android (Android 10+ / API 29+).
 3. Abra o **Escudo Spam** e toque em **Ativar como Bloqueador Padrão**.
 
+> **Testado em:** Samsung Galaxy S23 FE (Android 16 / One UI). Deve funcionar em qualquer aparelho com Android 10+ (API 29+), podendo variar conforme o filtro nativo e a gestão de bateria da fabricante.
+
+### Como desinstalar
+
+Desinstale normalmente pelas Configurações do Android (ou via `adb uninstall com.rixus.spamblocker`). O Android restaura automaticamente o app padrão anterior de Identificador de chamadas e spam e remove todos os dados locais.
+
 ## Privacidade e Segurança
 
 - **Zero permissões solicitadas:** não pede acesso à internet (`INTERNET`), contatos (`READ_CONTACTS`) nem localização.

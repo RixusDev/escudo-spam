@@ -5,7 +5,9 @@
 A lightweight (~25 KB), 100% offline, open-source call spam blocker for Android (API 29+), built on Android's official `CallScreeningService` API with zero external dependencies and zero requested permissions.
 
 <p align="center">
-  <img src="docs/preview.png" alt="Escudo Spam v1.2 UI preview" width="320" />
+  <img src="docs/preview.png" alt="Escudo Spam v1.2 — Status, counters, and rules" width="280" />
+  &nbsp;&nbsp;
+  <img src="docs/preview-2.png" alt="Escudo Spam v1.2 — Lists, rule tester, and blocked history" width="280" />
 </p>
 
 ## Transparency & Development Note

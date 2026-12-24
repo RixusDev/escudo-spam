@@ -33,6 +33,10 @@ Download the signed APK directly from [**Releases**](https://github.com/RixusDev
 >
 > **Language note:** The app UI is currently in Brazilian Portuguese, and default normalization is tailored for Brazilian phone formats (`+55`, `0303`), though custom prefixes and blacklist/whitelist rules work anywhere.
 
+### Updating
+
+Because **Escudo Spam** is 100% offline, it does not check for updates on its own. To update without losing your saved rules, lists, or counters, download the new `escudo-spam.apk` from [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) and install it **over the existing app without uninstalling**. *(If you want automatic update notifications while keeping 0 permissions, you can track this repository with [Obtainium](https://github.com/ImranR98/Obtainium).)*
+
 ### Uninstall
 
 Uninstall normally from Android Settings (or run `adb uninstall com.rixus.spamblocker`). Android automatically reverts the default Caller ID & Spam role and removes all local app data.
@@ -63,6 +67,18 @@ To make sure **Escudo Spam** works as expected and to avoid confusion with empty
 - **Silent blocking:** rejects calls without ringing or missed-call notifications (with an option to hide them from the system call log).
 - **Built-in rule tester:** simulate any phone number directly in the app to verify your rules.
 
+## FAQ
+
+### 1. How do I test my blocking rules safely?
+Use the **Testar Número** (Rule Tester) card directly in the app. Enter any phone number (e.g., `03031234567`) and tap **Testar agora** to simulate whether it would be blocked or permitted under your current rules without needing to make actual test calls.
+
+### 2. What happens if a number is in both the whitelist and blacklist?
+**The whitelist always takes priority.** If a number or prefix is added to your whitelist, Escudo Spam will always permit the call, even if it matches blacklist rules, blocked area codes (DDDs), or spam prefixes.
+
+### 3. How do I change the default Call Screening app back or uninstall Escudo Spam?
+- **To change the default app:** Go to Android **Settings > Apps > Default apps > Caller ID & spam app** (or Call screening app) and select another app or Phone.
+- **To uninstall:** You can uninstall Escudo Spam normally from your device's home screen or Android **Settings > Apps > Escudo Spam > Uninstall**. Android will automatically restore the default system call screener.
+
 ## Building from Source
 
 The app compiles directly with OpenJDK 17 and the Android SDK (`platforms;android-35` and `build-tools;35.0.0`), without Gradle:
@@ -72,6 +88,8 @@ JAVA_HOME=/path/to/jdk17 ANDROID_SDK_ROOT=/path/to/android-sdk ./build.sh
 ```
 
 The script outputs a signed APK at `build/escudo-spam.apk` (generating a local `escudo-spam.keystore` ignored by Git).
+
+> **Signing key note:** If you build from source using your own generated keystore, Android will not allow installing that APK over the official Release APK because the signing keys differ. You will need to uninstall the Release build first (which clears saved rules and history).
 
 ### Install via ADB
 

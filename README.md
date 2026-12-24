@@ -15,7 +15,7 @@ A lightweight (~25 KB), 100% offline, open-source call spam blocker for Android 
 This project was created with **AI assistance** to solve a real personal annoyance (daily telemarketing calls without wanting to grant contacts or internet access to closed-source caller ID apps).
 
 Because of that, the codebase is intentionally kept **minimal and easy to audit**:
-- Only **4 pure Java source files** (`MainActivity`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamPrefs`)
+- Only **5 pure Java source files** (`MainActivity`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`)
 - **No third-party libraries**, no Gradle wrapper bloat, no analytics, and no trackers
 - **0 permissions** in `AndroidManifest.xml` — the Android OS itself enforces that the app cannot access the network or your contacts
 
@@ -84,7 +84,14 @@ Use the **Testar Número** (Rule Tester) card directly in the app. Enter any pho
 The app compiles directly with OpenJDK 17 and the Android SDK (`platforms;android-35` and `build-tools;35.0.0`), without Gradle:
 
 ```bash
-JAVA_HOME=/path/to/jdk17 ANDROID_SDK_ROOT=/path/to/android-sdk ./build.sh
+KEYSTORE_PASS="choose-a-password" JAVA_HOME=/path/to/jdk17 ANDROID_SDK_ROOT=/path/to/android-sdk ./build.sh
+```
+
+To run the pure-Java unit tests without needing the Android SDK:
+
+```bash
+javac --release 11 -d build/test-classes src/com/rixus/spamblocker/SpamRulesEngine.java tests/SpamRulesEngineTest.java
+java -cp build/test-classes com.rixus.spamblocker.SpamRulesEngineTest
 ```
 
 The script outputs a signed APK at `build/escudo-spam.apk` (generating a local `escudo-spam.keystore` ignored by Git).

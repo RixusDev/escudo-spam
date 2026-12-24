@@ -27,11 +27,11 @@ Download the signed APK directly from [**Releases**](https://github.com/RixusDev
 
 1. Download `escudo-spam.apk` from the latest release (SHA-256 checksum is included in the release notes).
 2. Install it on your Android device (Android 10+ / API 29+).
-3. Open **Escudo Spam** and tap **Ativar como Bloqueador Padrão** to set it as the default Call Screening app.
+3. Open **Escudo Spam** and tap **Set as Default Call Blocker** (or **Ativar como Bloqueador Padrão** in Portuguese) to set it as the default Call Screening app.
 
 > **Tested on:** Samsung Galaxy S23 FE (Android 16 / One UI). Should work on any Android 10+ (API 29+) device, though OEM spam filters and battery policies vary.
 >
-> **Language note:** The app UI is currently in Brazilian Portuguese, and default normalization is tailored for Brazilian phone formats (`+55`, `0303`), though custom prefixes and blacklist/whitelist rules work anywhere.
+> **Languages:** Automatic **English** and **Portuguese (BR)** UI based on your Android system language. Default number normalization is tailored for Brazilian phone formats (`+55`, `0303`), while custom prefixes and blacklist/whitelist rules work anywhere.
 
 ### Updating
 
@@ -70,7 +70,7 @@ To make sure **Escudo Spam** works as expected and to avoid confusion with empty
 ## FAQ
 
 ### 1. How do I test my blocking rules safely?
-Use the **Testar Número** (Rule Tester) card directly in the app. Enter any phone number (e.g., `03031234567`) and tap **Testar agora** to simulate whether it would be blocked or permitted under your current rules without needing to make actual test calls.
+Use the **Test Number** card directly in the app. Enter any phone number (e.g., `03031234567`) and tap **Test now** to simulate whether it would be blocked or permitted under your current rules without needing to make actual test calls.
 
 ### 2. What happens if a number is in both the whitelist and blacklist?
 **The whitelist always takes priority.** If a number or prefix is added to your whitelist, Escudo Spam will always permit the call, even if it matches blacklist rules, blocked area codes (DDDs), or spam prefixes.

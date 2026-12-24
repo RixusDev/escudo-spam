@@ -29,6 +29,14 @@ Download the signed APK directly from [**Releases**](https://github.com/RixusDev
 2. Install it on your Android device (Android 10+ / API 29+).
 3. Open **Escudo Spam** and tap **Ativar como Bloqueador Padrão** to set it as the default Call Screening app.
 
+> **Tested on:** Samsung Galaxy S23 FE (Android 16 / One UI). Should work on any Android 10+ (API 29+) device, though OEM spam filters and battery policies vary.
+>
+> **Language note:** The app UI is currently in Brazilian Portuguese, and default normalization is tailored for Brazilian phone formats (`+55`, `0303`), though custom prefixes and blacklist/whitelist rules work anywhere.
+
+### Uninstall
+
+Uninstall normally from Android Settings (or run `adb uninstall com.rixus.spamblocker`). Android automatically reverts the default Caller ID & Spam role and removes all local app data.
+
 ## Privacy & Security
 
 - **Zero permissions requested:** does not declare `INTERNET`, `READ_CONTACTS`, or location permissions.

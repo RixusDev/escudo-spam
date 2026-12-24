@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Escudo Spam</string>
+    <string name="app_subtitle">Local offline call blocker for telemarketing and spam</string>
+
+    <string name="section_status">System Status</string>
+    <string name="role_active_text">ACTIVE: Escudo Spam is set as the default call blocker.</string>
+    <string name="role_inactive_text">INACTIVE: Tap below to set Escudo Spam as your default call blocker.</string>
+    <string name="role_button_active">Default Call Blocker Active</string>
+    <string name="role_button_inactive">Set as Default Call Blocker</string>
+    <string name="privacy_note">Privacy: 100% offline, no internet permission, no contacts access, and no backup.</string>
+    <string name="role_manager_unavailable">RoleManager is unavailable on this device</string>
+    <string name="role_unavailable">Call screening role is unavailable</string>
+
+    <string name="section_stats">Protection Summary</string>
+    <string name="stats_today">Blocked today</string>
+    <string name="stats_total">Total blocked</string>
+    <string name="stats_last_none">Last screened call: none yet (daily counter resets at midnight).</string>
+    <string name="stats_last_format">Last screened call: %1$s • Daily counter resets at midnight.</string>
+    <string name="status_blocked">Blocked</string>
+    <string name="status_allowed">Allowed</string>
+
+    <string name="section_rules">Blocking Rules</string>
+    <string name="rule_master_title">Protection enabled</string>
+    <string name="rule_master_desc">Turn all call blocking on or off</string>
+    <string name="rule_private_title">Block private / hidden callers</string>
+    <string name="rule_private_desc">Rejects calls without caller ID</string>
+    <string name="rule_prefixes_title">Block spam prefixes</string>
+    <string name="rule_prefixes_desc">Safe default: 0303 (Brazil telemarketing). Edit to add others.</string>
+    <string name="rule_prefixes_hint">e.g. 0303</string>
+    <string name="rule_ddds_label">Blocked area codes (comma-separated)</string>
+    <string name="rule_ddds_hint">e.g. 11, 21, 31</string>
+    <string name="rule_silent_title">Silent blocking</string>
+    <string name="rule_silent_desc">Rejects without ringing or missed-call notification</string>
+    <string name="rule_skip_log_title">Hide from phone call log</string>
+    <string name="rule_skip_log_desc">Do not save blocked calls in the Phone app (keep only here)</string>
+
+    <string name="section_lists">Blacklist &amp; Exceptions</string>
+    <string name="blacklist_label">Blacklist (always block — one per line or comma)</string>
+    <string name="blacklist_hint">e.g. 11999990000</string>
+    <string name="whitelist_label">Whitelist (always allow — takes priority)</string>
+    <string name="whitelist_hint">e.g. 11988887777</string>
+    <string name="btn_save_rules">Save Rules</string>
+    <string name="toast_rules_saved">Rules saved!</string>
+
+    <string name="section_tester">Test Number</string>
+    <string name="tester_desc">Simulate an incoming call with your current rules:</string>
+    <string name="tester_hint">e.g. 03031234567 or 11987654321</string>
+    <string name="btn_test_now">Test now</string>
+    <string name="result_blocked">BLOCKED — %1$s</string>
+    <string name="result_allowed">ALLOWED — %1$s</string>
+
+    <string name="section_history">Blocked History</string>
+    <string name="btn_clear">Clear</string>
+    <string name="history_empty">No blocked calls yet.</string>
+    <string name="btn_allow">Allow</string>
+    <string name="toast_added_whitelist">%1$s added to Whitelist</string>
+    <string name="private_number_label">Private/Hidden</string>
+
+    <string name="reason_disabled">Protection disabled</string>
+    <string name="reason_private_blocked">Private or hidden number</string>
+    <string name="reason_private_allowed">Private number allowed by rules</string>
+    <string name="reason_whitelist">Allowed by Whitelist</string>
+    <string name="reason_blacklist">In Blacklist</string>
+    <string name="reason_prefix">Blocked prefix (%1$s)</string>
+    <string name="reason_ddd">Blocked area code (%1$s)</string>
+    <string name="reason_none">No blocking rule matched</string>
+</resources>

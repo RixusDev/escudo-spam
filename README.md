@@ -31,7 +31,7 @@ Download the signed APK directly from [**Releases**](https://github.com/RixusDev
 
 > **Tested on:** Samsung Galaxy S23 FE (Android 16 / One UI). Should work on any Android 10+ (API 29+) device, though OEM spam filters and battery policies vary.
 >
-> **Languages:** Automatic **English** and **Portuguese (BR)** UI based on your Android system language. Default number normalization is tailored for Brazilian phone formats (`+55`, `0303`), while custom prefixes and blacklist/whitelist rules work anywhere.
+> **Languages & Regions:** Automatic **English** and **Portuguese (BR)** UI based on your Android system language. Works internationally — supports global prefixes/country codes (e.g. `1800`, `44`, `351`), 3-digit US/Canada area codes (`+1 NXX...`), 2-digit Brazilian area codes (DDDs, `+55`, carrier codes `0XX`), and suffix-based blacklist/whitelist matching. On Brazilian devices (`BR`), `0303` is pre-filled as a safe default; in other regions the prefix field starts empty.
 
 ### Updating
 
@@ -60,8 +60,8 @@ To make sure **Escudo Spam** works as expected and to avoid confusion with empty
 ## Features
 
 - **Protection Summary:** daily blocked-call counter (resets automatically at midnight), all-time total, and timestamp of the last screened incoming call.
-- **Configurable spam prefixes:** ships with a safe default (`0303`, Brazil's Anatel telemarketing prefix) and lets you add call-center blocks (e.g. `114000`, `113000`) with automatic Brazilian number normalization (`+55`, carrier codes `0XX`, etc.).
-- **Blocked area codes (DDDs):** optional area-code blocking.
+- **Configurable spam prefixes:** blocks any prefix or country code worldwide (e.g. `1800`, `44`, `0303`, or call-center ranges like `114000`), automatically normalizing `+1` (US/CA) and `+55` / carrier codes `0XX` (Brazil).
+- **Blocked area codes:** supports both **3-digit US/Canada area codes** (e.g. `415`, `800`) and **2-digit Brazilian DDDs** (e.g. `11`, `21`).
 - **Private / hidden callers:** optional toggle to reject calls without caller ID.
 - **Blacklist & Whitelist:** whitelist always takes priority.
 - **Silent blocking:** rejects calls without ringing or missed-call notifications (with an option to hide them from the system call log).

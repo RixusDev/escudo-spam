@@ -9,6 +9,17 @@ import java.util.List;
  */
 public class SpamRulesEngine {
 
+    public enum ReasonCode {
+        DISABLED,
+        PRIVATE_BLOCKED,
+        PRIVATE_ALLOWED,
+        WHITELIST,
+        BLACKLIST,
+        PREFIX,
+        DDD,
+        NONE
+    }
+
     public static class Rules {
         public final boolean enabled;
         public final boolean blockPrivate;
@@ -39,17 +50,19 @@ public class SpamRulesEngine {
 
     public static class Result {
         public final boolean shouldBlock;
-        public final String reason;
+        public final ReasonCode reasonCode;
+        public final String detail;
 
-        public Result(boolean shouldBlock, String reason) {
+        public Result(boolean shouldBlock, ReasonCode reasonCode, String detail) {
             this.shouldBlock = shouldBlock;
-            this.reason = reason;
+            this.reasonCode = reasonCode;
+            this.detail = detail;
         }
     }
 
     public static Result evaluate(Rules rules, String rawNumber, boolean presentationPrivate) {
         if (!rules.enabled) {
-            return new Result(false, "Proteção desativada");
+            return new Result(false, ReasonCode.DISABLED, null);
         }
 
         String digits = digitsOnly(rawNumber);
@@ -57,21 +70,21 @@ public class SpamRulesEngine {
 
         if (isPrivate) {
             if (rules.blockPrivate) {
-                return new Result(true, "Número privado ou oculto");
+                return new Result(true, ReasonCode.PRIVATE_BLOCKED, null);
             }
-            return new Result(false, "Número privado permitido pelas regras");
+            return new Result(false, ReasonCode.PRIVATE_ALLOWED, null);
         }
 
         String national = toNationalBrDigits(digits);
 
         // 1. Whitelist always wins
         if (matchesList(digits, national, rules.whitelist)) {
-            return new Result(false, "Permitido pela Lista Branca");
+            return new Result(false, ReasonCode.WHITELIST, null);
         }
 
         // 2. Blacklist
         if (matchesList(digits, national, rules.blacklist)) {
-            return new Result(true, "Está na Lista Negra");
+            return new Result(true, ReasonCode.BLACKLIST, null);
         }
 
         // 3. Blocked prefixes (e.g. 0303, call-center ranges)
@@ -79,11 +92,11 @@ public class SpamRulesEngine {
             for (String prefix : rules.prefixes) {
                 if (prefix == null || prefix.isEmpty()) continue;
                 if (digits.startsWith(prefix) || national.startsWith(prefix)) {
-                    return new Result(true, "Prefixo bloqueado (" + prefix + ")");
+                    return new Result(true, ReasonCode.PREFIX, prefix);
                 }
                 // Handle numbers like +55 0303...
                 if (digits.startsWith("55") && digits.substring(2).startsWith(prefix)) {
-                    return new Result(true, "Prefixo bloqueado (" + prefix + ")");
+                    return new Result(true, ReasonCode.PREFIX, prefix);
                 }
             }
         }
@@ -92,11 +105,11 @@ public class SpamRulesEngine {
         if (!rules.blockedDdds.isEmpty()) {
             String ddd = extractBrDdd(national);
             if (ddd != null && rules.blockedDdds.contains(ddd)) {
-                return new Result(true, "DDD bloqueado (" + ddd + ")");
+                return new Result(true, ReasonCode.DDD, ddd);
             }
         }
 
-        return new Result(false, "Nenhuma regra de bloqueio acionada");
+        return new Result(false, ReasonCode.NONE, null);
     }
 
     public static String digitsOnly(String input) {

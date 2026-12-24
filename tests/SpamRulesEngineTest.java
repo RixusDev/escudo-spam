@@ -137,6 +137,36 @@ public class SpamRulesEngineTest {
         assertTrue("non-blacklisted number allowed",
                 !SpamRulesEngine.evaluate(blacklistRules, "+5511911112222", false).shouldBlock);
 
+        // 8. International numbers (US/CA NANP + UK + Portugal)
+        assertEquals("extract NANP +1 area code", "415",
+                SpamRulesEngine.extractNanpAreaCode("14155551234"));
+        assertEquals("extract NANP 10-digit area code", "800",
+                SpamRulesEngine.extractNanpAreaCode("8005551234"));
+        assertEquals("BR mobile not treated as NANP", null,
+                SpamRulesEngine.extractNanpAreaCode("5511988887777"));
+
+        SpamRulesEngine.Rules intlRules = new SpamRulesEngine.Rules(
+                true, false, true,
+                Arrays.asList("800", "44"),
+                Collections.singletonList("415"),
+                Collections.singletonList("+351211234567"),
+                Collections.singletonList("+14155559999")
+        );
+        assertTrue("US +1-415 blocked by 3-digit area code",
+                SpamRulesEngine.evaluate(intlRules, "+1 (415) 555-1234", false).shouldBlock);
+        assertEquals("US +1-415 reasonCode", SpamRulesEngine.ReasonCode.DDD,
+                SpamRulesEngine.evaluate(intlRules, "+1 (415) 555-1234", false).reasonCode);
+        assertTrue("US whitelist overrides 3-digit area code",
+                !SpamRulesEngine.evaluate(intlRules, "+14155559999", false).shouldBlock);
+        assertTrue("US +1-800 blocked by prefix 800",
+                SpamRulesEngine.evaluate(intlRules, "+18005551234", false).shouldBlock);
+        assertTrue("UK +44 blocked by country prefix",
+                SpamRulesEngine.evaluate(intlRules, "+44 20 7946 0958", false).shouldBlock);
+        assertTrue("Portugal blacklist matched without country code",
+                SpamRulesEngine.evaluate(intlRules, "211234567", false).shouldBlock);
+        assertTrue("unrelated US number allowed",
+                !SpamRulesEngine.evaluate(intlRules, "+12125551234", false).shouldBlock);
+
         System.out.println("SpamRulesEngineTest: " + passed + " passed, " + failed + " failed.");
         if (failed > 0) {
             System.exit(1);

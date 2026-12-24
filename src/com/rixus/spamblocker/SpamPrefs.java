@@ -34,9 +34,11 @@ public class SpamPrefs {
     public static final String DEFAULT_PREFIXES = "0303";
     private static final int MAX_HISTORY = 100;
 
+    private final Context appContext;
     private final SharedPreferences prefs;
 
     public SpamPrefs(Context context) {
+        this.appContext = context.getApplicationContext();
         this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
@@ -160,7 +162,9 @@ public class SpamPrefs {
             JSONArray existing = new JSONArray(prefs.getString(KEY_HISTORY, "[]"));
             JSONArray updated = new JSONArray();
             JSONObject entry = new JSONObject();
-            entry.put("number", (number == null || number.isEmpty()) ? "Privado/Oculto" : number);
+            entry.put("number", (number == null || number.isEmpty())
+                    ? appContext.getString(R.string.private_number_label)
+                    : number);
             entry.put("reason", reason);
             String now = new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date());
             entry.put("time", now);
@@ -225,7 +229,7 @@ public class SpamPrefs {
 
     public void recordLastScreened(boolean blocked) {
         String now = new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date());
-        String status = blocked ? "Bloqueada" : "Permitida";
+        String status = appContext.getString(blocked ? R.string.status_blocked : R.string.status_allowed);
         prefs.edit().putString(KEY_LAST_SCREENED, now + " (" + status + ")").apply();
     }
 

@@ -87,25 +87,33 @@ public class SpamRulesEngine {
             return new Result(true, ReasonCode.BLACKLIST, null);
         }
 
-        // 3. Blocked prefixes (e.g. 0303, call-center ranges)
+        // 3. Blocked prefixes (international country/area prefixes, 0303, call-center ranges)
         if (rules.blockPrefixesEnabled) {
             for (String prefix : rules.prefixes) {
                 if (prefix == null || prefix.isEmpty()) continue;
                 if (digits.startsWith(prefix) || national.startsWith(prefix)) {
                     return new Result(true, ReasonCode.PREFIX, prefix);
                 }
-                // Handle numbers like +55 0303...
+                // Handle Brazil +55 followed by prefix (e.g. +550303...)
                 if (digits.startsWith("55") && digits.substring(2).startsWith(prefix)) {
+                    return new Result(true, ReasonCode.PREFIX, prefix);
+                }
+                // Handle NANP +1 followed by 10-digit number (e.g. +1800... matching "800")
+                if (digits.startsWith("1") && digits.length() == 11 && digits.substring(1).startsWith(prefix)) {
                     return new Result(true, ReasonCode.PREFIX, prefix);
                 }
             }
         }
 
-        // 4. Blocked DDDs (Brazilian 2-digit area codes)
+        // 4. Blocked area codes (2-digit Brazil DDD or 3-digit US/Canada NANP area code)
         if (!rules.blockedDdds.isEmpty()) {
-            String ddd = extractBrDdd(national);
-            if (ddd != null && rules.blockedDdds.contains(ddd)) {
-                return new Result(true, ReasonCode.DDD, ddd);
+            String brDdd = extractBrDdd(national);
+            if (brDdd != null && rules.blockedDdds.contains(brDdd)) {
+                return new Result(true, ReasonCode.DDD, brDdd);
+            }
+            String nanpArea = extractNanpAreaCode(digits);
+            if (nanpArea != null && rules.blockedDdds.contains(nanpArea)) {
+                return new Result(true, ReasonCode.DDD, nanpArea);
             }
         }
 
@@ -160,6 +168,27 @@ public class SpamRulesEngine {
         return null;
     }
 
+    /**
+     * Extracts 3-digit North American (US/Canada NANP) area code from 11-digit (+1 NXX...)
+     * or 10-digit (NXX...) numbers, where N is 2-9.
+     */
+    public static String extractNanpAreaCode(String digits) {
+        if (digits == null) return null;
+        String ten;
+        if (digits.length() == 11 && digits.startsWith("1")) {
+            ten = digits.substring(1);
+        } else if (digits.length() == 10) {
+            ten = digits;
+        } else {
+            return null;
+        }
+        char first = ten.charAt(0);
+        if (first < '2' || first > '9') {
+            return null;
+        }
+        return ten.substring(0, 3);
+    }
+
     private static boolean matchesList(String rawDigits, String national, List<String> entries) {
         for (String entry : entries) {
             if (entry == null || entry.isEmpty()) continue;
@@ -169,11 +198,17 @@ public class SpamRulesEngine {
             if (rawDigits.equals(entryDigits) || national.equals(entryNational)) {
                 return true;
             }
-            // Suffix match for numbers stored with/without DDD or country code (minimum 8 digits)
-            if (entryNational.length() >= 8 && national.endsWith(entryNational)) {
+            // Suffix match for numbers stored with/without area or country code (minimum 8 digits)
+            if (entryNational.length() >= 8 && (national.endsWith(entryNational) || rawDigits.endsWith(entryNational))) {
                 return true;
             }
             if (national.length() >= 8 && entryNational.endsWith(national)) {
+                return true;
+            }
+            if (entryDigits.length() >= 8 && rawDigits.endsWith(entryDigits)) {
+                return true;
+            }
+            if (rawDigits.length() >= 8 && entryDigits.endsWith(rawDigits)) {
                 return true;
             }
         }

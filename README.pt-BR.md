@@ -5,7 +5,9 @@
 Bloqueador local e leve (~25 KB) de chamadas de telemarketing e spam para Android (API 29+), construído sobre a API oficial `CallScreeningService`, sem dependências externas e com foco total em privacidade.
 
 <p align="center">
-  <img src="docs/preview.png" alt="Interface do Escudo Spam v1.2" width="320" />
+  <img src="docs/preview.png" alt="Escudo Spam v1.2 — Status, contadores e regras" width="280" />
+  &nbsp;&nbsp;
+  <img src="docs/preview-2.png" alt="Escudo Spam v1.2 — Listas, simulador e histórico de bloqueios" width="280" />
 </p>
 
 ## Transparência e Desenvolvimento

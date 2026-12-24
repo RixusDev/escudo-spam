@@ -31,6 +31,10 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 
 > **Testado em:** Samsung Galaxy S23 FE (Android 16 / One UI). Deve funcionar em qualquer aparelho com Android 10+ (API 29+), podendo variar conforme o filtro nativo e a gestão de bateria da fabricante.
 
+### Como atualizar
+
+Como o **Escudo Spam** é 100% offline, ele não busca atualizações sozinho. Para atualizar sem perder suas regras, listas e contadores, baixe o novo `escudo-spam.apk` em [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) e instale **por cima do app atual, sem desinstalar**. *(Se quiser avisos automáticos de novas versões mantendo o app com 0 permissões, você pode acompanhar este repositório pelo [Obtainium](https://github.com/ImranR98/Obtainium).)*
+
 ### Como desinstalar
 
 Desinstale normalmente pelas Configurações do Android (ou via `adb uninstall com.rixus.spamblocker`). O Android restaura automaticamente o app padrão anterior de Identificador de chamadas e spam e remove todos os dados locais.
@@ -61,6 +65,18 @@ Para garantir que o **Escudo Spam** funcione corretamente e entender quando o co
 - **Bloqueio silencioso:** rejeita sem tocar e sem notificação de chamada perdida (com opção de ocultar do registro do Telefone).
 - **Simulador embutido:** teste qualquer número direto na tela do app para validar suas regras.
 
+## FAQ (Perguntas Frequentes)
+
+### 1. Como testar minhas regras de bloqueio com segurança?
+Use o cartão **Testar Número** diretamente no aplicativo. Digite qualquer número de telefone (ex.: `03031234567`) e toque em **Testar agora** para simular se ele seria bloqueado ou permitido com base nas suas regras atuais, sem precisar fazer ligações reais de teste.
+
+### 2. O que acontece se um número estiver na lista branca e na lista negra?
+**A lista branca sempre tem prioridade.** Se um número ou prefixo estiver cadastrado na sua lista branca, o Escudo Spam sempre permitirá a chamada, mesmo que ela corresponda a regras de bloqueio, DDDs bloqueados ou prefixos de spam.
+
+### 3. Como desativar o Escudo Spam como bloqueador padrão ou desinstalá-lo?
+- **Para alterar o app padrão:** Vá em **Configurações > Aplicativos > Aplicativos padrão > Aplicativo de identificação de chamadas e spam** (ou triagem de chamadas) no Android e selecione outro aplicativo ou Telefone.
+- **Para desinstalar:** Você pode desinstalar o Escudo Spam normalmente pela tela inicial do dispositivo ou em **Configurações > Aplicativos > Escudo Spam > Desinstalar**. O Android restaurará automaticamente o triador de chamadas padrão do sistema.
+
 ## Como compilar do zero
 
 O projeto compila diretamente com OpenJDK 17 e Android SDK (`platforms;android-35` e `build-tools;35.0.0`), sem precisar de Gradle:
@@ -70,6 +86,8 @@ JAVA_HOME=/caminho/para/jdk17 ANDROID_SDK_ROOT=/caminho/para/android-sdk ./build
 ```
 
 O script gera e assina o APK em `build/escudo-spam.apk` (criando uma keystore local `escudo-spam.keystore` ignorada pelo Git).
+
+> **Aviso sobre a chave de assinatura:** Se você compilar do código-fonte gerando sua própria keystore local, o Android não permitirá instalar esse APK por cima do APK oficial da Release porque a assinatura é diferente. Nesse caso, é preciso desinstalar o app antes (o que apaga as regras e o histórico salvos).
 
 ### Instalar via ADB
 

@@ -48,7 +48,12 @@ cp build/unsigned.apk build/unaligned.apk
 
 echo "[6/6] Signing APK..."
 KEYSTORE="${KEYSTORE:-$PROJECT_DIR/escudo-spam.keystore}"
-KEYSTORE_PASS="${KEYSTORE_PASS:-android123}"
+if [ -z "${KEYSTORE_PASS:-}" ]; then
+  echo "Error: KEYSTORE_PASS environment variable is required." >&2
+  echo "Example: KEYSTORE_PASS='your-password' ./build.sh" >&2
+  exit 1
+fi
+KEY_PASS="${KEY_PASS:-$KEYSTORE_PASS}"
 KEY_ALIAS="${KEY_ALIAS:-escudo}"
 
 if [ ! -f "$KEYSTORE" ]; then
@@ -56,7 +61,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -v \
     -keystore "$KEYSTORE" \
     -storepass "$KEYSTORE_PASS" \
-    -keypass "$KEYSTORE_PASS" \
+    -keypass "$KEY_PASS" \
     -alias "$KEY_ALIAS" \
     -keyalg RSA \
     -keysize 2048 \
@@ -67,7 +72,7 @@ fi
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
   --ks-pass "pass:$KEYSTORE_PASS" \
-  --key-pass "pass:$KEYSTORE_PASS" \
+  --key-pass "pass:$KEY_PASS" \
   --ks-key-alias "$KEY_ALIAS" \
   --out build/escudo-spam.apk \
   build/aligned.apk

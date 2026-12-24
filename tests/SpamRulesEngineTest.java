@@ -92,6 +92,10 @@ public class SpamRulesEngineTest {
         );
         assertTrue("0303 blocked",
                 SpamRulesEngine.evaluate(prefixRules, "03031234567", false).shouldBlock);
+        assertEquals("0303 reasonCode", SpamRulesEngine.ReasonCode.PREFIX,
+                SpamRulesEngine.evaluate(prefixRules, "03031234567", false).reasonCode);
+        assertEquals("0303 detail", "0303",
+                SpamRulesEngine.evaluate(prefixRules, "03031234567", false).detail);
         assertTrue("+55 0303 blocked",
                 SpamRulesEngine.evaluate(prefixRules, "+5503031234567", false).shouldBlock);
         assertTrue("+551140001234 blocked by range",

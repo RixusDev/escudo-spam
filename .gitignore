@@ -16,3 +16,6 @@ Thumbs.db
 .idea/
 *.iml
 local.properties
+
+# AI agent run artifacts
+gemini-artifacts/

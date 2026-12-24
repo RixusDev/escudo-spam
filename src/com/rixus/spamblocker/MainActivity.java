@@ -13,7 +13,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -37,7 +36,6 @@ public class MainActivity extends Activity {
     private static final int COLOR_ACCENT = Color.parseColor("#2563EB");
     private static final int COLOR_GREEN = Color.parseColor("#16A34A");
     private static final int COLOR_RED = Color.parseColor("#DC2626");
-    private static final int COLOR_AMBER = Color.parseColor("#D97706");
 
     private SpamPrefs prefs;
 
@@ -91,31 +89,31 @@ public class MainActivity extends Activity {
 
         // Header
         TextView title = new TextView(this);
-        title.setText("Escudo Spam");
+        title.setText(getString(R.string.app_name));
         title.setTextColor(COLOR_TEXT);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("Bloqueador local de chamadas de telemarketing e spam");
+        subtitle.setText(getString(R.string.app_subtitle));
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         subtitle.setPadding(0, dp(2), 0, dp(16));
         root.addView(subtitle);
 
-        // 1. Status & Permissions Card
+        // 1. Status Card
         LinearLayout statusCard = createCard();
-        statusCard.addView(createSectionTitle("Status do Sistema"));
+        statusCard.addView(createSectionTitle(getString(R.string.section_status)));
 
         roleStatusText = createBodyText("");
         statusCard.addView(roleStatusText);
 
-        roleButton = createButton("Ativar como Bloqueador Padrão", COLOR_ACCENT);
+        roleButton = createButton(getString(R.string.role_button_inactive), COLOR_ACCENT);
         roleButton.setOnClickListener(v -> requestCallScreeningRole());
         statusCard.addView(roleButton, marginTop(8));
 
-        TextView privacyText = createBodyText("Privacidade: 100% offline, sem permissão de internet, sem acesso aos contatos e sem backup.");
+        TextView privacyText = createBodyText(getString(R.string.privacy_note));
         privacyText.setPadding(0, dp(10), 0, 0);
         statusCard.addView(privacyText);
 
@@ -123,7 +121,7 @@ public class MainActivity extends Activity {
 
         // 1.5 Stats / Daily Counter Card
         LinearLayout statsCard = createCard();
-        statsCard.addView(createSectionTitle("Resumo de Proteção"));
+        statsCard.addView(createSectionTitle(getString(R.string.section_stats)));
 
         LinearLayout countersRow = new LinearLayout(this);
         countersRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -141,7 +139,7 @@ public class MainActivity extends Activity {
         todayCountText.setTypeface(Typeface.DEFAULT_BOLD);
         todayBox.addView(todayCountText);
 
-        TextView todayLabel = createBodyText("Bloqueados hoje");
+        TextView todayLabel = createBodyText(getString(R.string.stats_today));
         todayLabel.setGravity(Gravity.CENTER);
         todayBox.addView(todayLabel);
 
@@ -163,7 +161,7 @@ public class MainActivity extends Activity {
         totalCountText.setTypeface(Typeface.DEFAULT_BOLD);
         totalBox.addView(totalCountText);
 
-        TextView totalLabel = createBodyText("Total bloqueado");
+        TextView totalLabel = createBodyText(getString(R.string.stats_total));
         totalLabel.setGravity(Gravity.CENTER);
         totalBox.addView(totalLabel);
 
@@ -182,47 +180,47 @@ public class MainActivity extends Activity {
 
         // 2. Master & Rules Card
         LinearLayout rulesCard = createCard();
-        rulesCard.addView(createSectionTitle("Regras de Bloqueio"));
+        rulesCard.addView(createSectionTitle(getString(R.string.section_rules)));
 
-        masterSwitch = addSwitchRow(rulesCard, "Proteção ativa",
-                "Liga ou desliga todo o bloqueio", prefs.isEnabled(),
+        masterSwitch = addSwitchRow(rulesCard, getString(R.string.rule_master_title),
+                getString(R.string.rule_master_desc), prefs.isEnabled(),
                 checked -> prefs.setEnabled(checked));
 
         addDivider(rulesCard);
 
-        privateSwitch = addSwitchRow(rulesCard, "Bloquear privados / ocultos",
-                "Rejeita chamadas sem número identificado", prefs.isBlockPrivate(),
+        privateSwitch = addSwitchRow(rulesCard, getString(R.string.rule_private_title),
+                getString(R.string.rule_private_desc), prefs.isBlockPrivate(),
                 checked -> prefs.setBlockPrivate(checked));
 
         addDivider(rulesCard);
 
-        prefixesSwitch = addSwitchRow(rulesCard, "Bloquear prefixos de spam",
-                "Padrão seguro: 0303 (telemarketing Anatel). Edite se quiser adicionar outros.", prefs.isBlockPrefixesEnabled(),
+        prefixesSwitch = addSwitchRow(rulesCard, getString(R.string.rule_prefixes_title),
+                getString(R.string.rule_prefixes_desc), prefs.isBlockPrefixesEnabled(),
                 checked -> prefs.setBlockPrefixesEnabled(checked));
 
-        prefixesInput = createInput("Ex.: 0303", false);
+        prefixesInput = createInput(getString(R.string.rule_prefixes_hint), false);
         prefixesInput.setText(prefs.getPrefixesRaw());
         rulesCard.addView(prefixesInput, marginTop(6));
 
         addDivider(rulesCard);
 
-        TextView dddLabel = createLabel("DDDs bloqueados (separados por vírgula)");
+        TextView dddLabel = createLabel(getString(R.string.rule_ddds_label));
         rulesCard.addView(dddLabel, marginTop(4));
-        dddsInput = createInput("Ex.: 11, 21, 31", false);
+        dddsInput = createInput(getString(R.string.rule_ddds_hint), false);
         dddsInput.setText(prefs.getBlockedDddsRaw());
         rulesCard.addView(dddsInput, marginTop(6));
 
         addDivider(rulesCard);
 
-        silentSwitch = addSwitchRow(rulesCard, "Bloqueio silencioso",
-                "Rejeita sem tocar e sem notificação de chamada perdida",
+        silentSwitch = addSwitchRow(rulesCard, getString(R.string.rule_silent_title),
+                getString(R.string.rule_silent_desc),
                 prefs.isSkipNotification(),
                 checked -> prefs.setSkipNotification(checked));
 
         addDivider(rulesCard);
 
-        skipLogSwitch = addSwitchRow(rulesCard, "Ocultar do histórico do celular",
-                "Não salva chamadas bloqueadas no app Telefone (mantém só aqui)",
+        skipLogSwitch = addSwitchRow(rulesCard, getString(R.string.rule_skip_log_title),
+                getString(R.string.rule_skip_log_desc),
                 prefs.isSkipCallLog(),
                 checked -> prefs.setSkipCallLog(checked));
 
@@ -230,23 +228,23 @@ public class MainActivity extends Activity {
 
         // 3. Blacklist / Whitelist Card
         LinearLayout listsCard = createCard();
-        listsCard.addView(createSectionTitle("Lista Negra e Exceções"));
+        listsCard.addView(createSectionTitle(getString(R.string.section_lists)));
 
-        listsCard.addView(createLabel("Lista Negra (sempre bloquear — 1 por linha ou vírgula)"));
-        blacklistInput = createInput("Ex.: 11999990000", true);
+        listsCard.addView(createLabel(getString(R.string.blacklist_label)));
+        blacklistInput = createInput(getString(R.string.blacklist_hint), true);
         blacklistInput.setText(prefs.getBlacklistRaw());
         listsCard.addView(blacklistInput, marginTop(6));
 
-        TextView wlLabel = createLabel("Lista Branca (sempre permitir — tem prioridade)");
+        TextView wlLabel = createLabel(getString(R.string.whitelist_label));
         listsCard.addView(wlLabel, marginTop(12));
-        whitelistInput = createInput("Ex.: 11988887777", true);
+        whitelistInput = createInput(getString(R.string.whitelist_hint), true);
         whitelistInput.setText(prefs.getWhitelistRaw());
         listsCard.addView(whitelistInput, marginTop(6));
 
-        Button saveButton = createButton("Salvar Regras", COLOR_ACCENT);
+        Button saveButton = createButton(getString(R.string.btn_save_rules), COLOR_ACCENT);
         saveButton.setOnClickListener(v -> {
             saveTextFields();
-            Toast.makeText(this, "Regras salvas!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.toast_rules_saved), Toast.LENGTH_SHORT).show();
         });
         listsCard.addView(saveButton, marginTop(12));
 
@@ -254,14 +252,14 @@ public class MainActivity extends Activity {
 
         // 4. Tester Card
         LinearLayout testCard = createCard();
-        testCard.addView(createSectionTitle("Testar Número"));
-        testCard.addView(createBodyText("Simule uma ligação recebida com suas regras atuais:"));
+        testCard.addView(createSectionTitle(getString(R.string.section_tester)));
+        testCard.addView(createBodyText(getString(R.string.tester_desc)));
 
-        testInput = createInput("Ex.: 03031234567 ou 11987654321", false);
+        testInput = createInput(getString(R.string.tester_hint), false);
         testInput.setInputType(InputType.TYPE_CLASS_PHONE);
         testCard.addView(testInput, marginTop(8));
 
-        Button testButton = createButton("Testar agora", COLOR_BORDER);
+        Button testButton = createButton(getString(R.string.btn_test_now), COLOR_BORDER);
         testButton.setOnClickListener(v -> {
             saveTextFields();
             String num = testInput.getText().toString().trim();
@@ -271,11 +269,11 @@ public class MainActivity extends Activity {
             SpamEvaluator.Result res = SpamEvaluator.evaluate(this, num, pres);
             testResultText.setVisibility(View.VISIBLE);
             if (res.shouldBlock) {
-                testResultText.setText("BLOQUEADO — " + res.reason);
+                testResultText.setText(getString(R.string.result_blocked, res.reason));
                 testResultText.setBackground(roundedBg(Color.parseColor("#450A0A"), COLOR_RED, 8));
                 testResultText.setTextColor(Color.parseColor("#FCA5A5"));
             } else {
-                testResultText.setText("PERMITIDO — " + res.reason);
+                testResultText.setText(getString(R.string.result_allowed, res.reason));
                 testResultText.setBackground(roundedBg(Color.parseColor("#052E16"), COLOR_GREEN, 8));
                 testResultText.setTextColor(Color.parseColor("#86EFAC"));
             }
@@ -297,12 +295,12 @@ public class MainActivity extends Activity {
         historyHeader.setOrientation(LinearLayout.HORIZONTAL);
         historyHeader.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView histTitle = createSectionTitle("Histórico de Bloqueios");
+        TextView histTitle = createSectionTitle(getString(R.string.section_history));
         LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         historyHeader.addView(histTitle, titleLp);
 
-        Button clearBtn = createSmallButton("Limpar", COLOR_BORDER);
+        Button clearBtn = createSmallButton(getString(R.string.btn_clear), COLOR_BORDER);
         clearBtn.setOnClickListener(v -> {
             prefs.clearBlockedHistory();
             refreshHistory();
@@ -343,14 +341,14 @@ public class MainActivity extends Activity {
     private void requestCallScreeningRole() {
         RoleManager roleManager = getSystemService(RoleManager.class);
         if (roleManager == null) {
-            Toast.makeText(this, "RoleManager indisponível neste aparelho", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.role_manager_unavailable), Toast.LENGTH_LONG).show();
             return;
         }
         if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
             Intent intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING);
             startActivityForResult(intent, REQ_ROLE_CALL_SCREENING);
         } else {
-            Toast.makeText(this, "Papel de bloqueio de chamadas indisponível", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.role_unavailable), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -368,14 +366,14 @@ public class MainActivity extends Activity {
                 && roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING);
 
         if (isDefault) {
-            roleStatusText.setText("ATIVO: Escudo Spam é o bloqueador padrão de chamadas.");
+            roleStatusText.setText(getString(R.string.role_active_text));
             roleStatusText.setTextColor(Color.parseColor("#4ADE80"));
-            roleButton.setText("Bloqueador Padrão Ativado");
+            roleButton.setText(getString(R.string.role_button_active));
             roleButton.setBackground(roundedBg(Color.parseColor("#14532D"), COLOR_GREEN, 10));
         } else {
-            roleStatusText.setText("INATIVO: Toque abaixo para definir o Escudo Spam como bloqueador padrão.");
+            roleStatusText.setText(getString(R.string.role_inactive_text));
             roleStatusText.setTextColor(Color.parseColor("#FBBF24"));
-            roleButton.setText("Ativar como Bloqueador Padrão");
+            roleButton.setText(getString(R.string.role_button_inactive));
             roleButton.setBackground(roundedBg(COLOR_ACCENT, COLOR_ACCENT, 10));
         }
     }
@@ -385,9 +383,9 @@ public class MainActivity extends Activity {
         totalCountText.setText(String.valueOf(prefs.getTotalBlockedCount()));
         String last = prefs.getLastScreenedInfo();
         if (last.isEmpty()) {
-            lastScreenedText.setText("Última chamada analisada: nenhuma ainda (reseta diariamente à meia-noite).");
+            lastScreenedText.setText(getString(R.string.stats_last_none));
         } else {
-            lastScreenedText.setText("Última chamada analisada: " + last + " • Contador diário reseta à meia-noite.");
+            lastScreenedText.setText(getString(R.string.stats_last_format, last));
         }
     }
 
@@ -395,7 +393,7 @@ public class MainActivity extends Activity {
         historyContainer.removeAllViews();
         List<SpamPrefs.BlockedRecord> list = prefs.getBlockedHistory();
         if (list.isEmpty()) {
-            TextView empty = createBodyText("Nenhuma chamada bloqueada ainda.");
+            TextView empty = createBodyText(getString(R.string.history_empty));
             historyContainer.addView(empty);
             return;
         }
@@ -426,11 +424,11 @@ public class MainActivity extends Activity {
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             if (!SpamPrefs.digitsOnly(rec.number).isEmpty()) {
-                Button allowBtn = createSmallButton("Permitir", COLOR_GREEN);
+                Button allowBtn = createSmallButton(getString(R.string.btn_allow), COLOR_GREEN);
                 allowBtn.setOnClickListener(v -> {
                     prefs.addToWhitelist(rec.number);
                     whitelistInput.setText(prefs.getWhitelistRaw());
-                    Toast.makeText(this, rec.number + " adicionado à Lista Branca", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.toast_added_whitelist, rec.number), Toast.LENGTH_SHORT).show();
                 });
                 row.addView(allowBtn);
             }

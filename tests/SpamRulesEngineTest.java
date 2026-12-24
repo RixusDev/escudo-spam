@@ -1,0 +1,141 @@
+package com.rixus.spamblocker;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+public class SpamRulesEngineTest {
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void assertTrue(String name, boolean condition) {
+        if (condition) {
+            passed++;
+        } else {
+            failed++;
+            System.err.println("FAIL: " + name);
+        }
+    }
+
+    private static void assertEquals(String name, Object expected, Object actual) {
+        if ((expected == null && actual == null) || (expected != null && expected.equals(actual))) {
+            passed++;
+        } else {
+            failed++;
+            System.err.println("FAIL: " + name + " | expected=" + expected + " actual=" + actual);
+        }
+    }
+
+    public static void main(String[] args) {
+        // 1. Normalization
+        assertEquals("strip +55 mobile", "11999998888",
+                SpamRulesEngine.toNationalBrDigits("5511999998888"));
+        assertEquals("strip +55 landline", "1140001234",
+                SpamRulesEngine.toNationalBrDigits("551140001234"));
+        assertEquals("strip 015 carrier + mobile", "11999998888",
+                SpamRulesEngine.toNationalBrDigits("01511999998888"));
+        assertEquals("strip 021 carrier + landline", "3140001234",
+                SpamRulesEngine.toNationalBrDigits("0213140001234"));
+        assertEquals("strip single leading 0 + DDD", "11999998888",
+                SpamRulesEngine.toNationalBrDigits("011999998888"));
+        assertEquals("preserve 0303 leading zero", "03031234567",
+                SpamRulesEngine.toNationalBrDigits("03031234567"));
+        assertEquals("preserve 0800 leading zero", "08007771234",
+                SpamRulesEngine.toNationalBrDigits("08007771234"));
+
+        // 2. DDD extraction
+        assertEquals("extract DDD mobile", "11", SpamRulesEngine.extractBrDdd("11999998888"));
+        assertEquals("extract DDD landline", "31", SpamRulesEngine.extractBrDdd("3140001234"));
+        assertEquals("no DDD for 0303", null, SpamRulesEngine.extractBrDdd("03031234567"));
+
+        // 3. Master switch disabled
+        SpamRulesEngine.Rules disabledRules = new SpamRulesEngine.Rules(
+                false, true, true,
+                Collections.singletonList("0303"),
+                Collections.singletonList("31"),
+                Collections.singletonList("11900001234"),
+                Collections.emptyList()
+        );
+        assertTrue("disabled allows blacklisted",
+                !SpamRulesEngine.evaluate(disabledRules, "11900001234", false).shouldBlock);
+
+        // 4. Private / hidden callers
+        SpamRulesEngine.Rules blockPrivateRules = new SpamRulesEngine.Rules(
+                true, true, true,
+                Collections.singletonList("0303"),
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.emptyList()
+        );
+        assertTrue("private empty number blocked",
+                SpamRulesEngine.evaluate(blockPrivateRules, "", false).shouldBlock);
+        assertTrue("private restricted presentation blocked",
+                SpamRulesEngine.evaluate(blockPrivateRules, "11999998888", true).shouldBlock);
+
+        SpamRulesEngine.Rules allowPrivateRules = new SpamRulesEngine.Rules(
+                true, false, true,
+                Collections.singletonList("0303"),
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.emptyList()
+        );
+        assertTrue("private allowed when toggle is off",
+                !SpamRulesEngine.evaluate(allowPrivateRules, "", true).shouldBlock);
+
+        // 5. Prefix blocking (0303 + call-center range)
+        SpamRulesEngine.Rules prefixRules = new SpamRulesEngine.Rules(
+                true, false, true,
+                Arrays.asList("0303", "114000"),
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.emptyList()
+        );
+        assertTrue("0303 blocked",
+                SpamRulesEngine.evaluate(prefixRules, "03031234567", false).shouldBlock);
+        assertTrue("+55 0303 blocked",
+                SpamRulesEngine.evaluate(prefixRules, "+5503031234567", false).shouldBlock);
+        assertTrue("+551140001234 blocked by range",
+                SpamRulesEngine.evaluate(prefixRules, "+551140001234", false).shouldBlock);
+        assertTrue("0151140009999 blocked by range",
+                SpamRulesEngine.evaluate(prefixRules, "0151140009999", false).shouldBlock);
+        assertTrue("legitimate mobile allowed",
+                !SpamRulesEngine.evaluate(prefixRules, "+5511999991234", false).shouldBlock);
+
+        // 6. Whitelist beats Blacklist, Prefix, and DDD
+        SpamRulesEngine.Rules priorityRules = new SpamRulesEngine.Rules(
+                true, false, true,
+                Arrays.asList("0303", "114000"),
+                Collections.singletonList("31"),
+                Arrays.asList("1140001234", "31988887777"),
+                Arrays.asList("1140001234", "988887777")
+        );
+        assertTrue("whitelist beats blacklist and prefix",
+                !SpamRulesEngine.evaluate(priorityRules, "+551140001234", false).shouldBlock);
+        assertTrue("whitelist suffix beats blacklist and DDD",
+                !SpamRulesEngine.evaluate(priorityRules, "+5531988887777", false).shouldBlock);
+        assertTrue("other number in blocked DDD is blocked",
+                SpamRulesEngine.evaluate(priorityRules, "+5531977776666", false).shouldBlock);
+        assertTrue("carrier-prefixed number in blocked DDD is blocked",
+                SpamRulesEngine.evaluate(priorityRules, "0153133334444", false).shouldBlock);
+
+        // 7. Blacklist matching
+        SpamRulesEngine.Rules blacklistRules = new SpamRulesEngine.Rules(
+                true, false, false,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.singletonList("11900001234"),
+                Collections.emptyList()
+        );
+        assertTrue("blacklist matches with +55",
+                SpamRulesEngine.evaluate(blacklistRules, "+55 (11) 90000-1234", false).shouldBlock);
+        assertTrue("blacklist matches with carrier code",
+                SpamRulesEngine.evaluate(blacklistRules, "01511900001234", false).shouldBlock);
+        assertTrue("non-blacklisted number allowed",
+                !SpamRulesEngine.evaluate(blacklistRules, "+5511911112222", false).shouldBlock);
+
+        System.out.println("SpamRulesEngineTest: " + passed + " passed, " + failed + " failed.");
+        if (failed > 0) {
+            System.exit(1);
+        }
+    }
+}

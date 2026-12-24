@@ -30,6 +30,8 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 3. Abra o **Escudo Spam** e toque em **Ativar como Bloqueador Padrão**.
 
 > **Testado em:** Samsung Galaxy S23 FE (Android 16 / One UI). Deve funcionar em qualquer aparelho com Android 10+ (API 29+), podendo variar conforme o filtro nativo e a gestão de bateria da fabricante.
+>
+> **Idiomas:** Interface automática em **Português (BR)** e **Inglês**, de acordo com o idioma do seu Android.
 
 ### Como atualizar
 

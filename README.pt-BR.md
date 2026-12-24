@@ -15,7 +15,7 @@ Bloqueador local e leve (~25 KB) de chamadas de telemarketing e spam para Androi
 Este projeto foi criado com **ajuda de IA** para resolver um incômodo real do dia a dia (ligações diárias de telemarketing sem querer liberar acesso à agenda ou à internet para apps fechados de identificação de chamadas).
 
 Por isso, o código foi mantido propositalmente **pequeno e fácil de auditar**:
-- Apenas **4 arquivos Java puros** (`MainActivity`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamPrefs`)
+- Apenas **5 arquivos Java puros** (`MainActivity`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`)
 - **Sem bibliotecas de terceiros**, sem dependências pesadas, sem analytics e sem rastreadores
 - **0 permissões** no `AndroidManifest.xml` — o próprio sistema Android garante que o app não acessa rede nem contatos
 
@@ -82,7 +82,14 @@ Use o cartão **Testar Número** diretamente no aplicativo. Digite qualquer núm
 O projeto compila diretamente com OpenJDK 17 e Android SDK (`platforms;android-35` e `build-tools;35.0.0`), sem precisar de Gradle:
 
 ```bash
-JAVA_HOME=/caminho/para/jdk17 ANDROID_SDK_ROOT=/caminho/para/android-sdk ./build.sh
+KEYSTORE_PASS="escolha-uma-senha" JAVA_HOME=/caminho/para/jdk17 ANDROID_SDK_ROOT=/caminho/para/android-sdk ./build.sh
+```
+
+Para rodar os testes unitários (sem precisar do Android SDK):
+
+```bash
+javac --release 11 -d build/test-classes src/com/rixus/spamblocker/SpamRulesEngine.java tests/SpamRulesEngineTest.java
+java -cp build/test-classes com.rixus.spamblocker.SpamRulesEngineTest
 ```
 
 O script gera e assina o APK em `build/escudo-spam.apk` (criando uma keystore local `escudo-spam.keystore` ignorada pelo Git).

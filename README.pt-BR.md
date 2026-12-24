@@ -34,6 +34,15 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 - **Hardened:** `android:allowBackup="false"` e `android:debuggable="false"`.
 - **Serviço protegido:** `SpamCallScreeningService` exige `android.permission.BIND_SCREENING_SERVICE` (apenas o Android Telecom pode invocá-lo).
 
+## Como funciona no Android (Observações importantes)
+
+Para garantir que o **Escudo Spam** funcione corretamente e entender quando o contador/histórico registra uma chamada, vale lembrar como o próprio Android trata esse tipo de app:
+
+- **Precisa estar como bloqueador padrão:** após instalar, abra o app e toque em **Ativar como Bloqueador Padrão** para que o Android passe a enviar as chamadas para o `SpamCallScreeningService`.
+- **O bloqueio nativo do aparelho roda primeiro:** se o número já estiver bloqueado na lista nativa do app Telefone ou pelo filtro da fabricante (como Samsung Smart Call / Bloqueio Automático), o sistema rejeita a ligação *antes* de acionar o Escudo Spam — nesse caso ela não aparece no contador nem no histórico do app.
+- **Contatos salvos nunca são enviados ao app:** por política de privacidade do próprio Android 10+, chamadas de números salvos na sua agenda nunca são repassadas para apps de `CallScreeningService` de terceiros. O Escudo Spam só analisa números fora dos seus contatos.
+- **Otimização de bateria:** em aparelhos com economia agressiva em segundo plano (como Samsung One UI *Suspensão profunda*, Xiaomi, etc.), recomenda-se configurar **Configurações → Aplicativos → Escudo Spam → Bateria → Sem restrições** para garantir que o serviço responda dentro do limite de 5 segundos do Android.
+
 ## Recursos
 
 - **Resumo de Proteção:** contador de chamadas bloqueadas no dia (reseta automaticamente à meia-noite), total acumulado e registro da última chamada analisada.
@@ -43,18 +52,6 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 - **Lista Negra e Lista Branca:** a lista branca sempre tem prioridade.
 - **Bloqueio silencioso:** rejeita sem tocar e sem notificação de chamada perdida (com opção de ocultar do registro do Telefone).
 - **Simulador embutido:** teste qualquer número direto na tela do app para validar suas regras.
-
-## FAQ (Perguntas Frequentes)
-
-### 1. Como testar minhas regras de bloqueio com segurança?
-Use o cartão **Testar Número** diretamente no aplicativo. Digite qualquer número de telefone (ex.: `03031234567`) e toque em **Testar agora** para simular se ele seria bloqueado ou permitido com base nas suas regras atuais, sem precisar fazer ligações reais de teste.
-
-### 2. O que acontece se um número estiver na lista branca e na lista negra?
-**A lista branca sempre tem prioridade.** Se um número ou prefixo estiver cadastrado na sua lista branca, o Escudo Spam sempre permitirá a chamada, mesmo que ela corresponda a regras de bloqueio, DDDs bloqueados ou prefixos de spam.
-
-### 3. Como desativar o Escudo Spam como bloqueador padrão ou desinstalá-lo?
-- **Para alterar o app padrão:** Vá em **Configurações > Aplicativos > Aplicativos padrão > Aplicativo de identificação de chamadas e spam** (ou triagem de chamadas) no Android e selecione outro aplicativo ou Telefone.
-- **Para desinstalar:** Você pode desinstalar o Escudo Spam normalmente pela tela inicial do dispositivo ou em **Configurações > Aplicativos > Escudo Spam > Desinstalar**. O Android restaurará automaticamente o triador de chamadas padrão do sistema.
 
 ## Como compilar do zero
 

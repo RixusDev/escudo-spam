@@ -28,16 +28,6 @@ Revisões de código, sugestões e pull requests são muito bem-vindos.
 
 ## Download (APK pronto)
 
-<p align="center">
-  <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/RixusDev/escudo-spam">
-    <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48" />
-  </a>
-</p>
-
-**Recomendado para atualizações automáticas:** instale o [Obtainium](https://github.com/ImranR98/Obtainium), toque no selo acima pelo celular (ou escolha **Adicionar app** no Obtainium e cole `https://github.com/RixusDev/escudo-spam`). O Obtainium acompanha as releases deste repositório e oferece cada novo APK assinado como atualização, então o Escudo Spam continua 100% offline e com 0 permissões.
-
-Ou baixe manualmente:
-
 Baixe o APK assinado diretamente na página de [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest):
 
 1. Baixe `escudo-spam.apk` na release mais recente (com hash SHA-256 nas notas da release).
@@ -50,7 +40,15 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 
 ### Como atualizar
 
-Como o **Escudo Spam** é 100% offline, ele não busca atualizações sozinho. Para atualizar sem perder suas regras, listas e contadores, baixe o novo `escudo-spam.apk` em [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) e instale **por cima do app atual, sem desinstalar**. Se você adicionou o app pelo Obtainium (selo acima), ele oferece a atualização automaticamente e instala por cima do app atual, mantendo suas regras.
+Como o **Escudo Spam** é 100% offline, ele não busca atualizações sozinho. Para atualizar sem perder suas regras, listas e contadores, baixe o novo `escudo-spam.apk` em [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) e instale **por cima do app atual, sem desinstalar**.
+
+#### Atualizações automáticas via Obtainium (mantendo 0 permissões)
+
+[![Obter no Obtainium](https://img.shields.io/badge/Obter_no-Obtainium-6A1B9A?style=for-the-badge)](https://obtainium.imranr.dev/)
+
+1. Instale o [Obtainium](https://github.com/ImranR98/Obtainium).
+2. Toque em **Adicionar App** e cole `https://github.com/RixusDev/escudo-spam`.
+3. O Obtainium avisa sempre que sair uma Release nova e atualiza o APK com 1 toque, mantendo o **Escudo Spam** 100% offline.
 
 ### Como desinstalar
 

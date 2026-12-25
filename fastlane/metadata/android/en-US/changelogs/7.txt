@@ -1,0 +1,5 @@
+- Redesigned 4-tab UI (Shield, Rules, Lists, Test) with interactive prefix/area-code chips and expandable history
+- New adaptive launcher icon and high-contrast switches
+- Optional 0-permission "Block all non-contacts" mode + "Allow repeat caller (3 min)" exception
+- International area codes (US/CA 3-digit & BR 2-digit) and global prefix matching
+- Automatic English and Portuguese (BR) UI

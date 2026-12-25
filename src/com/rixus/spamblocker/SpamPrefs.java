@@ -276,6 +276,31 @@ public class SpamPrefs {
         return isRepeat;
     }
 
+    public void pruneRecentCallers() {
+        long now = System.currentTimeMillis();
+        try {
+            JSONObject map = new JSONObject(prefs.getString(KEY_RECENT_CALLERS, "{}"));
+            if (map.length() == 0) return;
+            JSONObject cleaned = new JSONObject();
+            java.util.Iterator<String> keys = map.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                long ts = map.optLong(k, 0L);
+                if (now - ts <= REPEAT_CALLER_WINDOW_MS) {
+                    cleaned.put(k, ts);
+                }
+            }
+            if (cleaned.length() != map.length()) {
+                prefs.edit().putString(KEY_RECENT_CALLERS, cleaned.toString()).apply();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    public void clearRecentCallers() {
+        prefs.edit().remove(KEY_RECENT_CALLERS).apply();
+    }
+
     public static class BlockedRecord {
         public final String number;
         public final String reason;

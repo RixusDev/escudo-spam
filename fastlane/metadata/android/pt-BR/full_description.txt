@@ -1,0 +1,16 @@
+Escudo Spam é um bloqueador de chamadas de telemarketing e spam leve (~53 KB), 100% offline e de código aberto para Android 10+ (API 29+), construído com a API oficial CallScreeningService sem dependências externas e com zero permissões solicitadas.
+
+Privacidade e Segurança:
+- 0 permissões no AndroidManifest.xml (sem INTERNET, sem READ_CONTACTS, sem localização)
+- 100% offline: todas as regras e históricos ficam apenas no seu aparelho
+- allowBackup=false e debuggable=false
+- Código pequeno e fácil de auditar em Java puro (licença MIT)
+
+Recursos:
+- Interface em 4 abas: Bloqueio (status, contadores diário/total e histórico expansível), Regras (chips clicáveis de prefixos e DDDs), Listas (Lista Negra e Lista Branca) e Testar (simulador embutido)
+- Bloqueio por prefixos e códigos de país (ex.: 0303, 1800, 44) com normalização automática para Brasil (+55 / 0XX) e EUA/Canadá (+1)
+- Bloqueio de DDDs brasileiros (2 dígitos) e códigos de área dos EUA/Canadá (3 dígitos)
+- Modo opcional "Bloquear tudo fora dos contatos" com 0 permissões (nas versões atuais do Android, contatos salvos não são enviados a apps CallScreeningService de terceiros)
+- Exceção opcional "Permitir chamada repetida (3 min)" para entregas e emergências
+- Bloqueio silencioso sem tocar e sem notificação de chamada perdida
+- Interface automática em Português (BR) e Inglês

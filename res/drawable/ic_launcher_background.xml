@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep navy slate background -->
+    <path
+        android:fillColor="#0B1324"
+        android:pathData="M0,0h108v108h-108z" />
+    <!-- Subtle outer shield glow circle -->
+    <path
+        android:fillColor="#132347"
+        android:pathData="M54,10 A44,44 0 1,0 54,98 A44,44 0 1,0 54,10 Z" />
+    <!-- Subtle inner ring -->
+    <path
+        android:fillColor="#172D5C"
+        android:pathData="M54,20 A34,34 0 1,0 54,88 A34,34 0 1,0 54,20 Z" />
+</vector>

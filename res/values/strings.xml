@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Escudo Spam</string>
-    <string name="app_subtitle">Local offline call blocker for telemarketing and spam</string>
+    <string name="app_subtitle">Offline call blocker • 0 permissions</string>
+
+    <string name="tab_shield">Shield</string>
+    <string name="tab_rules">Rules</string>
+    <string name="tab_lists">Lists</string>
+    <string name="tab_test">Test</string>
 
     <string name="section_status">System Status</string>
-    <string name="role_active_text">ACTIVE: Escudo Spam is set as the default call blocker.</string>
+    <string name="role_active_text">ACTIVE: Escudo Spam is your default call blocker.</string>
+    <string name="role_paused_text">PAUSED: Protection is off (still set as default call blocker, but no calls will be blocked).</string>
     <string name="role_inactive_text">INACTIVE: Tap below to set Escudo Spam as your default call blocker.</string>
     <string name="role_button_active">Default Call Blocker Active</string>
+    <string name="role_button_paused">Default Call Blocker (Paused)</string>
     <string name="role_button_inactive">Set as Default Call Blocker</string>
-    <string name="privacy_note">Privacy: 100% offline, no internet permission, no contacts access, and no backup.</string>
+    <string name="privacy_note">Privacy: 100% offline, 0 permissions, no contacts access, and no backup.</string>
+    <string name="oem_hint_samsung">Tip (Samsung): Samsung Phone\'s built-in blocklist / Smart Call runs before Escudo Spam, so calls blocked by it will not appear in this counter.</string>
+    <string name="oem_hint_generic">Tip: Your Phone app\'s built-in blocklist runs before Escudo Spam, and Android never sends saved contacts to third-party call screeners.</string>
+    <string name="btn_battery_settings">App Battery Settings</string>
     <string name="role_manager_unavailable">RoleManager is unavailable on this device</string>
     <string name="role_unavailable">Call screening role is unavailable</string>
 
@@ -16,46 +26,65 @@
     <string name="stats_today">Blocked today</string>
     <string name="stats_total">Total blocked</string>
     <string name="stats_last_none">Last screened call: none yet (daily counter resets at midnight).</string>
-    <string name="stats_last_format">Last screened call: %1$s • Daily counter resets at midnight.</string>
+    <string name="stats_last_format">Last screened call: %1$s • Resets at midnight.</string>
     <string name="status_blocked">Blocked</string>
     <string name="status_allowed">Allowed</string>
 
     <string name="section_rules">Blocking Rules</string>
     <string name="rule_master_title">Protection enabled</string>
-    <string name="rule_master_desc">Turn all call blocking on or off</string>
+    <string name="rule_master_desc">Master switch for all call blocking</string>
     <string name="rule_private_title">Block private / hidden callers</string>
     <string name="rule_private_desc">Rejects calls without caller ID</string>
     <string name="rule_prefixes_title">Block spam prefixes</string>
-    <string name="rule_prefixes_desc">Blocks numbers starting with these prefixes (e.g. 1800, 44, 0303).</string>
-    <string name="rule_prefixes_hint">e.g. 1800, 44, 0303</string>
-    <string name="rule_ddds_label">Blocked area codes (2-digit BR or 3-digit US/CA, comma-separated)</string>
-    <string name="rule_ddds_hint">e.g. 415, 800, 11</string>
+    <string name="rule_prefixes_desc">Tap recommended chips or add custom prefixes below</string>
+    <string name="rule_prefixes_recommended">Recommended prefixes (tap to toggle):</string>
+    <string name="rule_prefixes_active">Active prefixes (tap × to remove):</string>
+    <string name="rule_prefixes_hint">Custom prefix (e.g. 282102)</string>
+    <string name="rule_ddds_title">Blocked Area Codes</string>
+    <string name="rule_ddds_desc">Supports 2-digit Brazil DDDs and 3-digit US/Canada area codes</string>
+    <string name="rule_ddds_recommended">Quick area codes (tap to toggle):</string>
+    <string name="rule_ddds_active">Active area codes:</string>
+    <string name="rule_ddds_hint">Add code (e.g. 415 or 11)</string>
     <string name="rule_silent_title">Silent blocking</string>
     <string name="rule_silent_desc">Rejects without ringing or missed-call notification</string>
     <string name="rule_skip_log_title">Hide from phone call log</string>
     <string name="rule_skip_log_desc">Do not save blocked calls in the Phone app (keep only here)</string>
+    <string name="rule_non_contacts_title">Block all non-contacts</string>
+    <string name="rule_non_contacts_desc">Blocks every unknown caller with 0 permissions (Android never sends saved contacts to CallScreeningService)</string>
+    <string name="rule_repeat_caller_title">Allow repeat caller (3 min)</string>
+    <string name="rule_repeat_caller_desc">When blocking non-contacts, lets the 2nd call from the same number ring within 3 minutes (deliveries/emergencies)</string>
 
-    <string name="section_lists">Blacklist &amp; Exceptions</string>
-    <string name="blacklist_label">Blacklist (always block — one per line or comma)</string>
-    <string name="blacklist_hint">e.g. 11999990000</string>
-    <string name="whitelist_label">Whitelist (always allow — takes priority)</string>
-    <string name="whitelist_hint">e.g. 11988887777</string>
-    <string name="btn_save_rules">Save Rules</string>
-    <string name="toast_rules_saved">Rules saved!</string>
+    <string name="section_lists">Blacklist &amp; Whitelist</string>
+    <string name="blacklist_title">Blacklist (always block)</string>
+    <string name="blacklist_hint">Number to block (e.g. +14155551234)</string>
+    <string name="blacklist_empty">No numbers in Blacklist.</string>
+    <string name="whitelist_title">Whitelist (always allow — top priority)</string>
+    <string name="whitelist_hint">Number to allow (e.g. 11988887777)</string>
+    <string name="whitelist_empty">No numbers in Whitelist.</string>
+    <string name="btn_add">+ Add</string>
+    <string name="toast_added">Added: %1$s</string>
+    <string name="toast_removed">Removed: %1$s</string>
+    <string name="toast_invalid_number">Enter digits only</string>
 
-    <string name="section_tester">Test Number</string>
-    <string name="tester_desc">Simulate an incoming call with your current rules:</string>
+    <string name="section_tester">Rule Simulator</string>
+    <string name="tester_desc">Test any phone number against your active rules without making a call:</string>
+    <string name="tester_quick_label">Quick tests (1 tap):</string>
+    <string name="tester_quick_private">Private / Hidden</string>
     <string name="tester_hint">e.g. +14155551234 or 03031234567</string>
     <string name="btn_test_now">Test now</string>
     <string name="result_blocked">BLOCKED — %1$s</string>
     <string name="result_allowed">ALLOWED — %1$s</string>
 
-    <string name="section_history">Blocked History</string>
-    <string name="btn_clear">Clear</string>
+    <string name="section_history">Recent Blocked Calls</string>
+    <string name="section_history_full">Full Blocked History</string>
+    <string name="btn_view_all_history">View full history (%1$d) →</string>
+    <string name="btn_back">← Back</string>
+    <string name="btn_clear">Clear all</string>
     <string name="history_empty">No blocked calls yet.</string>
     <string name="btn_allow">Allow</string>
     <string name="toast_added_whitelist">%1$s added to Whitelist</string>
     <string name="private_number_label">Private/Hidden</string>
+    <string name="none_active">None selected</string>
 
     <string name="reason_disabled">Protection disabled</string>
     <string name="reason_private_blocked">Private or hidden number</string>
@@ -64,5 +93,7 @@
     <string name="reason_blacklist">In Blacklist</string>
     <string name="reason_prefix">Blocked prefix (%1$s)</string>
     <string name="reason_ddd">Blocked area code (%1$s)</string>
+    <string name="reason_repeat_caller_allowed">Allowed: repeat caller within 3 min</string>
+    <string name="reason_non_contact_blocked">Unknown caller (not in contacts)</string>
     <string name="reason_none">No blocking rule matched</string>
 </resources>

@@ -17,8 +17,13 @@ public class SpamCallScreeningService extends CallScreeningService {
         String rawNumber = (handle != null) ? handle.getSchemeSpecificPart() : "";
         int presentation = callDetails.getHandlePresentation();
 
-        SpamEvaluator.Result result = SpamEvaluator.evaluate(this, rawNumber, presentation);
         SpamPrefs prefs = new SpamPrefs(this);
+        boolean isRepeatCaller = false;
+        if (prefs.isBlockNonContacts() && prefs.isAllowRepeatCaller()) {
+            isRepeatCaller = prefs.checkAndRecordRepeatCaller(rawNumber);
+        }
+
+        SpamEvaluator.Result result = SpamEvaluator.evaluate(this, rawNumber, presentation, isRepeatCaller);
 
         if (result.shouldBlock) {
             prefs.incrementBlockedCounters();

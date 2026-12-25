@@ -1,0 +1,4 @@
+- Nova interface em 4 abas (Bloqueio, Regras, Listas, Testar) com chips interativos e histórico expansível
+- Novo ícone adaptativo e interruptores de alto contraste
+- Modo opcional "Bloquear tudo fora dos contatos" com 0 permissões + exceção de chamada repetida (3 min)
+- Suporte internacional (códigos de área EUA/Canadá e DDDs BR) e interface bilíngue automática (PT-BR e EN)

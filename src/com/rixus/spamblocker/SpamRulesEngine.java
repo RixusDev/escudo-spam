@@ -96,6 +96,9 @@ public class SpamRulesEngine {
             if (rules.blockPrivate) {
                 return new Result(true, ReasonCode.PRIVATE_BLOCKED, null);
             }
+            if (rules.blockNonContacts) {
+                return new Result(true, ReasonCode.NON_CONTACT_BLOCKED, null);
+            }
             return new Result(false, ReasonCode.PRIVATE_ALLOWED, null);
         }
 

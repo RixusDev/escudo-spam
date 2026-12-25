@@ -28,6 +28,16 @@ Revisões de código, sugestões e pull requests são muito bem-vindos.
 
 ## Download (APK pronto)
 
+<p align="center">
+  <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/RixusDev/escudo-spam">
+    <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48" />
+  </a>
+</p>
+
+**Recomendado para atualizações automáticas:** instale o [Obtainium](https://github.com/ImranR98/Obtainium), toque no selo acima pelo celular (ou escolha **Adicionar app** no Obtainium e cole `https://github.com/RixusDev/escudo-spam`). O Obtainium acompanha as releases deste repositório e oferece cada novo APK assinado como atualização, então o Escudo Spam continua 100% offline e com 0 permissões.
+
+Ou baixe manualmente:
+
 Baixe o APK assinado diretamente na página de [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest):
 
 1. Baixe `escudo-spam.apk` na release mais recente (com hash SHA-256 nas notas da release).
@@ -40,7 +50,7 @@ Baixe o APK assinado diretamente na página de [**Releases**](https://github.com
 
 ### Como atualizar
 
-Como o **Escudo Spam** é 100% offline, ele não busca atualizações sozinho. Para atualizar sem perder suas regras, listas e contadores, baixe o novo `escudo-spam.apk` em [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) e instale **por cima do app atual, sem desinstalar**. *(Se quiser avisos automáticos de novas versões mantendo o app com 0 permissões, você pode acompanhar este repositório pelo [Obtainium](https://github.com/ImranR98/Obtainium).)*
+Como o **Escudo Spam** é 100% offline, ele não busca atualizações sozinho. Para atualizar sem perder suas regras, listas e contadores, baixe o novo `escudo-spam.apk` em [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) e instale **por cima do app atual, sem desinstalar**. Se você adicionou o app pelo Obtainium (selo acima), ele oferece a atualização automaticamente e instala por cima do app atual, mantendo suas regras.
 
 ### Como desinstalar
 

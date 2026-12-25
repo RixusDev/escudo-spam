@@ -28,6 +28,16 @@ Code reviews, bug reports, and pull requests are very welcome.
 
 ## Download (Prebuilt APK)
 
+<p align="center">
+  <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/RixusDev/escudo-spam">
+    <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48" />
+  </a>
+</p>
+
+**Recommended for automatic updates:** install [Obtainium](https://github.com/ImranR98/Obtainium), tap the badge above on your phone (or choose **Add App** in Obtainium and paste `https://github.com/RixusDev/escudo-spam`). Obtainium tracks this repository's releases and offers each new signed APK as an update, so Escudo Spam itself stays 100% offline with 0 permissions.
+
+Or download manually:
+
 Download the signed APK directly from [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest):
 
 1. Download `escudo-spam.apk` from the latest release (SHA-256 checksum is included in the release notes).
@@ -40,7 +50,7 @@ Download the signed APK directly from [**Releases**](https://github.com/RixusDev
 
 ### Updating
 
-Because **Escudo Spam** is 100% offline, it does not check for updates on its own. To update without losing your saved rules, lists, or counters, download the new `escudo-spam.apk` from [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) and install it **over the existing app without uninstalling**. *(If you want automatic update notifications while keeping 0 permissions, you can track this repository with [Obtainium](https://github.com/ImranR98/Obtainium).)*
+Because **Escudo Spam** is 100% offline, it does not check for updates on its own. To update without losing your saved rules, lists, or counters, download the new `escudo-spam.apk` from [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) and install it **over the existing app without uninstalling**. If you added the app through Obtainium (badge above), it will offer the update automatically and install it over the existing app, keeping your rules.
 
 ### Uninstall
 

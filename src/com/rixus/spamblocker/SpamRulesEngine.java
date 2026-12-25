@@ -17,6 +17,8 @@ public class SpamRulesEngine {
         BLACKLIST,
         PREFIX,
         DDD,
+        REPEAT_CALLER_ALLOWED,
+        NON_CONTACT_BLOCKED,
         NONE
     }
 
@@ -28,6 +30,8 @@ public class SpamRulesEngine {
         public final List<String> blockedDdds;
         public final List<String> blacklist;
         public final List<String> whitelist;
+        public final boolean blockNonContacts;
+        public final boolean allowRepeatCaller;
 
         public Rules(
                 boolean enabled,
@@ -38,6 +42,20 @@ public class SpamRulesEngine {
                 List<String> blacklist,
                 List<String> whitelist
         ) {
+            this(enabled, blockPrivate, blockPrefixesEnabled, prefixes, blockedDdds, blacklist, whitelist, false, false);
+        }
+
+        public Rules(
+                boolean enabled,
+                boolean blockPrivate,
+                boolean blockPrefixesEnabled,
+                List<String> prefixes,
+                List<String> blockedDdds,
+                List<String> blacklist,
+                List<String> whitelist,
+                boolean blockNonContacts,
+                boolean allowRepeatCaller
+        ) {
             this.enabled = enabled;
             this.blockPrivate = blockPrivate;
             this.blockPrefixesEnabled = blockPrefixesEnabled;
@@ -45,6 +63,8 @@ public class SpamRulesEngine {
             this.blockedDdds = blockedDdds == null ? Collections.emptyList() : blockedDdds;
             this.blacklist = blacklist == null ? Collections.emptyList() : blacklist;
             this.whitelist = whitelist == null ? Collections.emptyList() : whitelist;
+            this.blockNonContacts = blockNonContacts;
+            this.allowRepeatCaller = allowRepeatCaller;
         }
     }
 
@@ -61,6 +81,10 @@ public class SpamRulesEngine {
     }
 
     public static Result evaluate(Rules rules, String rawNumber, boolean presentationPrivate) {
+        return evaluate(rules, rawNumber, presentationPrivate, false);
+    }
+
+    public static Result evaluate(Rules rules, String rawNumber, boolean presentationPrivate, boolean isRepeatCaller) {
         if (!rules.enabled) {
             return new Result(false, ReasonCode.DISABLED, null);
         }
@@ -82,7 +106,7 @@ public class SpamRulesEngine {
             return new Result(false, ReasonCode.WHITELIST, null);
         }
 
-        // 2. Blacklist
+        // 2. Blacklist always blocks (even on repeat calls)
         if (matchesList(digits, national, rules.blacklist)) {
             return new Result(true, ReasonCode.BLACKLIST, null);
         }
@@ -115,6 +139,14 @@ public class SpamRulesEngine {
             if (nanpArea != null && rules.blockedDdds.contains(nanpArea)) {
                 return new Result(true, ReasonCode.DDD, nanpArea);
             }
+        }
+
+        // 5. Block all non-contacts (zero-permission: Android 10+ never sends saved contacts to CallScreeningService)
+        if (rules.blockNonContacts) {
+            if (rules.allowRepeatCaller && isRepeatCaller) {
+                return new Result(false, ReasonCode.REPEAT_CALLER_ALLOWED, null);
+            }
+            return new Result(true, ReasonCode.NON_CONTACT_BLOCKED, null);
         }
 
         return new Result(false, ReasonCode.NONE, null);

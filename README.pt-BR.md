@@ -59,7 +59,7 @@ Para garantir que o **Escudo Spam** funcione corretamente e entender quando o co
 
 - **Precisa estar como bloqueador padrão:** após instalar, abra o app e toque em **Ativar como Bloqueador Padrão** para que o Android passe a enviar as chamadas para o `SpamCallScreeningService`.
 - **O bloqueio nativo do aparelho roda primeiro:** se o número já estiver bloqueado na lista nativa do app Telefone ou pelo filtro da fabricante (como Samsung Smart Call / Bloqueio Automático), o sistema rejeita a ligação *antes* de acionar o Escudo Spam — nesse caso ela não aparece no contador nem no histórico do app.
-- **Contatos salvos nunca são enviados ao app:** por política de privacidade do próprio Android 10+, chamadas de números salvos na sua agenda nunca são repassadas para apps de `CallScreeningService` de terceiros. O Escudo Spam só analisa números fora dos seus contatos.
+- **Contatos salvos não são enviados ao app:** nas versões atuais do Android, por política de privacidade do sistema, chamadas de números salvos na sua agenda não são repassadas para apps de `CallScreeningService` de terceiros. O Escudo Spam analisa apenas números fora dos seus contatos.
 - **Otimização de bateria:** em aparelhos com economia agressiva em segundo plano (como Samsung One UI *Suspensão profunda*, Xiaomi, etc.), recomenda-se configurar **Configurações → Aplicativos → Escudo Spam → Bateria → Sem restrições** para garantir que o serviço responda dentro do limite de 5 segundos do Android.
 
 ## Recursos
@@ -68,7 +68,7 @@ Para garantir que o **Escudo Spam** funcione corretamente e entender quando o co
 - **Resumo de Proteção:** contador de chamadas bloqueadas no dia (reseta automaticamente à meia-noite), total acumulado e registro da última chamada analisada.
 - **Prefixos de spam:** bloqueio configurável para qualquer prefixo ou código de país (ex.: `0303`, `1800`, `44` ou faixas de centrais como `114000`), com normalização automática de números brasileiros (`+55`, operadora `0XX`) e norte-americanos (`+1`).
 - **DDDs / Códigos de área bloqueados:** suporta tanto **DDDs brasileiros de 2 dígitos** (ex.: `11`, `21`) quanto **códigos de área de 3 dígitos dos EUA/Canadá** (ex.: `415`, `800`).
-- **Bloquear tudo fora dos contatos (opcional, 0 permissões):** bloqueia qualquer número desconhecido sem pedir `READ_CONTACTS` — o Android 10+ nunca envia contatos salvos para apps de `CallScreeningService` de terceiros, então sua agenda continua tocando normalmente.
+- **Bloquear tudo fora dos contatos (opcional, 0 permissões):** bloqueia qualquer número desconhecido sem pedir `READ_CONTACTS` — nas versões atuais do Android, contatos salvos não são enviados para apps de `CallScreeningService` de terceiros, então sua agenda continua tocando normalmente.
 - **Permitir chamada repetida (opcional, 3 min):** quando o bloqueio de desconhecidos está ativo, deixa passar a 2ª ligação do mesmo número em até 3 minutos para entregas ou emergências (números na Lista Negra continuam bloqueados).
 - **Privados / ocultos:** opção para rejeitar chamadas sem identificação.
 - **Lista Negra e Lista Branca:** a lista branca sempre tem prioridade.

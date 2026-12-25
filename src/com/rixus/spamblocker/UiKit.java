@@ -234,6 +234,8 @@ public class UiKit {
 
         sw.setThumbDrawable(thumb);
         sw.setTrackDrawable(track);
+        sw.setThumbTintList(null);
+        sw.setTrackTintList(null);
         sw.setChecked(initial);
         sw.setOnCheckedChangeListener((buttonView, isChecked) -> listener.onChanged(isChecked));
         return sw;

@@ -1,0 +1,7 @@
+- Novo suporte a Espanhol (ES) e seletor de idioma com bandeiras (PT / EN / ES / Sistema)
+- Novo seletor de tema: Sistema, Escuro e Claro
+- Contador de bloqueios dos últimos 7 dias ao lado de Hoje e Total
+- Nova aba Config com Comportamento (exceção por horário de expediente), Dados e Limpeza (exportar/importar JSON, limpar temporários/cache/ambos, restaurar padrão e desinstalar apagando tudo com segurança), Aparência e Sobre
+- Simulador de Regras e atalho de Exportar/Importar movidos para a aba Regras
+- Lista de Números Bloqueados com botão Permitir em 1 toque na aba Listas
+- Mantém 0 permissões e funcionamento 100% offline

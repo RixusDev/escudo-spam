@@ -20,7 +20,8 @@ public class SpamEvaluator {
     }
 
     public static Result evaluate(Context context, String rawNumber, int presentation, boolean isRepeatCaller) {
-        SpamPrefs prefs = new SpamPrefs(context);
+        Context localized = SpamPrefs.wrapLocaleContext(context);
+        SpamPrefs prefs = new SpamPrefs(localized);
 
         SpamRulesEngine.Rules rules = new SpamRulesEngine.Rules(
                 prefs.isEnabled(),
@@ -31,14 +32,17 @@ public class SpamEvaluator {
                 prefs.getBlacklist(),
                 prefs.getWhitelist(),
                 prefs.isBlockNonContacts(),
-                prefs.isAllowRepeatCaller()
+                prefs.isAllowRepeatCaller(),
+                prefs.isScheduleEnabled()
         );
 
         boolean presentationPrivate = presentation == TelecomManager.PRESENTATION_RESTRICTED
                 || presentation == TelecomManager.PRESENTATION_UNKNOWN;
+        boolean inSchedule = prefs.isNowInScheduleWindow();
 
-        SpamRulesEngine.Result result = SpamRulesEngine.evaluate(rules, rawNumber, presentationPrivate, isRepeatCaller);
-        return new Result(result.shouldBlock, formatReason(context, result));
+        SpamRulesEngine.Result result = SpamRulesEngine.evaluate(
+                rules, rawNumber, presentationPrivate, isRepeatCaller, inSchedule);
+        return new Result(result.shouldBlock, formatReason(localized, result));
     }
 
     private static String formatReason(Context context, SpamRulesEngine.Result result) {
@@ -57,6 +61,8 @@ public class SpamEvaluator {
                 return context.getString(R.string.reason_prefix, result.detail);
             case DDD:
                 return context.getString(R.string.reason_ddd, result.detail);
+            case SCHEDULE_ALLOWED:
+                return context.getString(R.string.reason_schedule_allowed);
             case REPEAT_CALLER_ALLOWED:
                 return context.getString(R.string.reason_repeat_caller_allowed);
             case NON_CONTACT_BLOCKED:

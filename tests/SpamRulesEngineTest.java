@@ -206,6 +206,40 @@ public class SpamRulesEngineTest {
         assertEquals("non-contact private reasonCode", SpamRulesEngine.ReasonCode.NON_CONTACT_BLOCKED,
                 SpamRulesEngine.evaluate(strictNonContactRules, "", true, false).reasonCode);
 
+        // 10. Work hours schedule exception
+        assertEquals("parse 08:00", 480, SpamRulesEngine.parseMinutesOfDay("08:00"));
+        assertEquals("parse 18:30", 1110, SpamRulesEngine.parseMinutesOfDay("18:30"));
+        assertEquals("parse invalid", -1, SpamRulesEngine.parseMinutesOfDay("25:00"));
+        assertTrue("09:00 inside 08:00-18:00",
+                SpamRulesEngine.isWithinScheduleWindow(540, 480, 1080));
+        assertTrue("20:00 outside 08:00-18:00",
+                !SpamRulesEngine.isWithinScheduleWindow(1200, 480, 1080));
+        assertTrue("23:00 inside overnight 22:00-06:00",
+                SpamRulesEngine.isWithinScheduleWindow(23 * 60, 22 * 60, 6 * 60));
+        assertTrue("02:00 inside overnight 22:00-06:00",
+                SpamRulesEngine.isWithinScheduleWindow(2 * 60, 22 * 60, 6 * 60));
+        assertTrue("12:00 outside overnight 22:00-06:00",
+                !SpamRulesEngine.isWithinScheduleWindow(12 * 60, 22 * 60, 6 * 60));
+
+        SpamRulesEngine.Rules scheduleRules = new SpamRulesEngine.Rules(
+                true, false, false,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.singletonList("11900001234"),
+                Collections.emptyList(),
+                true,
+                false,
+                true
+        );
+        assertTrue("unknown allowed during work hours",
+                !SpamRulesEngine.evaluate(scheduleRules, "+5511977776666", false, false, true).shouldBlock);
+        assertEquals("work hours reasonCode", SpamRulesEngine.ReasonCode.SCHEDULE_ALLOWED,
+                SpamRulesEngine.evaluate(scheduleRules, "+5511977776666", false, false, true).reasonCode);
+        assertTrue("unknown blocked outside work hours",
+                SpamRulesEngine.evaluate(scheduleRules, "+5511977776666", false, false, false).shouldBlock);
+        assertTrue("blacklist STILL blocks during work hours",
+                SpamRulesEngine.evaluate(scheduleRules, "+5511900001234", false, false, true).shouldBlock);
+
         System.out.println("SpamRulesEngineTest: " + passed + " passed, " + failed + " failed.");
         if (failed > 0) {
             System.exit(1);

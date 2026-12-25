@@ -1,6 +1,7 @@
 package com.rixus.spamblocker;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -16,24 +17,92 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 /**
- * Lightweight native Android UI kit (zero external dependencies) with cards,
- * interactive toggleable/removable chips, wrap flow layout, and styled buttons.
+ * Lightweight native Android UI kit (zero external dependencies) with Dark/Light/System
+ * palettes, high-contrast switches, interactive chips, and wrap flow layout.
  */
 public class UiKit {
 
-    public static final int COLOR_BG = Color.parseColor("#0F172A");
-    public static final int COLOR_SURFACE = Color.parseColor("#111C33");
-    public static final int COLOR_CARD = Color.parseColor("#1E293B");
-    public static final int COLOR_INPUT = Color.parseColor("#0F172A");
-    public static final int COLOR_BORDER = Color.parseColor("#334155");
-    public static final int COLOR_TEXT = Color.parseColor("#F8FAFC");
-    public static final int COLOR_MUTED = Color.parseColor("#94A3B8");
-    public static final int COLOR_ACCENT = Color.parseColor("#2563EB");
-    public static final int COLOR_ACCENT_SOFT = Color.parseColor("#1E3A8A");
-    public static final int COLOR_GREEN = Color.parseColor("#16A34A");
-    public static final int COLOR_GREEN_SOFT = Color.parseColor("#14532D");
-    public static final int COLOR_RED = Color.parseColor("#DC2626");
-    public static final int COLOR_RED_SOFT = Color.parseColor("#450A0A");
+    public static int COLOR_BG = Color.parseColor("#0F172A");
+    public static int COLOR_SURFACE = Color.parseColor("#111C33");
+    public static int COLOR_CARD = Color.parseColor("#1E293B");
+    public static int COLOR_INPUT = Color.parseColor("#0F172A");
+    public static int COLOR_BORDER = Color.parseColor("#334155");
+    public static int COLOR_TEXT = Color.parseColor("#F8FAFC");
+    public static int COLOR_MUTED = Color.parseColor("#94A3B8");
+    public static int COLOR_HINT = Color.parseColor("#64748B");
+    public static int COLOR_CHIP_TEXT = Color.parseColor("#CBD5E1");
+    public static int COLOR_BTN_SECONDARY = Color.parseColor("#334155");
+    public static int COLOR_BTN_SECONDARY_TEXT = Color.WHITE;
+    public static int COLOR_ACCENT = Color.parseColor("#2563EB");
+    public static int COLOR_ACCENT_SOFT = Color.parseColor("#1E3A8A");
+    public static int COLOR_GREEN = Color.parseColor("#16A34A");
+    public static int COLOR_GREEN_SOFT = Color.parseColor("#14532D");
+    public static int COLOR_GREEN_TEXT = Color.parseColor("#86EFAC");
+    public static int COLOR_RED = Color.parseColor("#DC2626");
+    public static int COLOR_RED_SOFT = Color.parseColor("#450A0A");
+    public static int COLOR_RED_TEXT = Color.parseColor("#FCA5A5");
+    public static int COLOR_AMBER_TEXT = Color.parseColor("#FBBF24");
+    public static int COLOR_COUNTER_ACCENT = Color.parseColor("#60A5FA");
+
+    public static boolean isDarkTheme = true;
+
+    public static void applyTheme(Context ctx, String themeMode) {
+        boolean dark;
+        if (SpamPrefs.THEME_LIGHT.equals(themeMode)) {
+            dark = false;
+        } else if (SpamPrefs.THEME_DARK.equals(themeMode)) {
+            dark = true;
+        } else {
+            int uiMode = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            dark = (uiMode == Configuration.UI_MODE_NIGHT_YES);
+        }
+        isDarkTheme = dark;
+        if (dark) {
+            COLOR_BG = Color.parseColor("#0F172A");
+            COLOR_SURFACE = Color.parseColor("#111C33");
+            COLOR_CARD = Color.parseColor("#1E293B");
+            COLOR_INPUT = Color.parseColor("#0F172A");
+            COLOR_BORDER = Color.parseColor("#334155");
+            COLOR_TEXT = Color.parseColor("#F8FAFC");
+            COLOR_MUTED = Color.parseColor("#94A3B8");
+            COLOR_HINT = Color.parseColor("#64748B");
+            COLOR_CHIP_TEXT = Color.parseColor("#CBD5E1");
+            COLOR_BTN_SECONDARY = Color.parseColor("#334155");
+            COLOR_BTN_SECONDARY_TEXT = Color.WHITE;
+            COLOR_ACCENT = Color.parseColor("#2563EB");
+            COLOR_ACCENT_SOFT = Color.parseColor("#1E3A8A");
+            COLOR_GREEN = Color.parseColor("#16A34A");
+            COLOR_GREEN_SOFT = Color.parseColor("#14532D");
+            COLOR_GREEN_TEXT = Color.parseColor("#86EFAC");
+            COLOR_RED = Color.parseColor("#DC2626");
+            COLOR_RED_SOFT = Color.parseColor("#450A0A");
+            COLOR_RED_TEXT = Color.parseColor("#FCA5A5");
+            COLOR_AMBER_TEXT = Color.parseColor("#FBBF24");
+            COLOR_COUNTER_ACCENT = Color.parseColor("#60A5FA");
+        } else {
+            COLOR_BG = Color.parseColor("#F1F5F9");
+            COLOR_SURFACE = Color.parseColor("#FFFFFF");
+            COLOR_CARD = Color.parseColor("#FFFFFF");
+            COLOR_INPUT = Color.parseColor("#F8FAFC");
+            COLOR_BORDER = Color.parseColor("#CBD5E1");
+            COLOR_TEXT = Color.parseColor("#0F172A");
+            COLOR_MUTED = Color.parseColor("#475569");
+            COLOR_HINT = Color.parseColor("#94A3B8");
+            COLOR_CHIP_TEXT = Color.parseColor("#334155");
+            COLOR_BTN_SECONDARY = Color.parseColor("#E2E8F0");
+            COLOR_BTN_SECONDARY_TEXT = Color.parseColor("#0F172A");
+            COLOR_ACCENT = Color.parseColor("#2563EB");
+            COLOR_ACCENT_SOFT = Color.parseColor("#DBEAFE");
+            COLOR_GREEN = Color.parseColor("#16A34A");
+            COLOR_GREEN_SOFT = Color.parseColor("#DCFCE7");
+            COLOR_GREEN_TEXT = Color.parseColor("#166534");
+            COLOR_RED = Color.parseColor("#DC2626");
+            COLOR_RED_SOFT = Color.parseColor("#FEE2E2");
+            COLOR_RED_TEXT = Color.parseColor("#991B1B");
+            COLOR_AMBER_TEXT = Color.parseColor("#B45309");
+            COLOR_COUNTER_ACCENT = Color.parseColor("#2563EB");
+        }
+    }
 
     public interface ToggleListener {
         void onChanged(boolean checked);
@@ -90,7 +159,7 @@ public class UiKit {
     public static EditText createInput(Context ctx, String hint) {
         EditText et = new EditText(ctx);
         et.setHint(hint);
-        et.setHintTextColor(Color.parseColor("#64748B"));
+        et.setHintTextColor(COLOR_HINT);
         et.setTextColor(COLOR_TEXT);
         et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         et.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
@@ -100,14 +169,24 @@ public class UiKit {
     }
 
     public static Button createButton(Context ctx, String text, int bgColor) {
+        return createButton(ctx, text, bgColor, Color.WHITE);
+    }
+
+    public static Button createButton(Context ctx, String text, int bgColor, int textColor) {
         Button btn = new Button(ctx);
         btn.setText(text);
         btn.setAllCaps(false);
-        btn.setTextColor(Color.WHITE);
+        btn.setTextColor(textColor);
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
         btn.setBackground(roundedBg(ctx, bgColor, bgColor, 10));
         btn.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+        return btn;
+    }
+
+    public static Button createSecondaryButton(Context ctx, String text) {
+        Button btn = createButton(ctx, text, COLOR_BTN_SECONDARY, COLOR_BTN_SECONDARY_TEXT);
+        btn.setBackground(roundedBg(ctx, COLOR_BTN_SECONDARY, COLOR_BORDER, 10));
         return btn;
     }
 
@@ -132,7 +211,8 @@ public class UiKit {
         chip.setText(selected ? ("✓ " + label) : label);
         chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         chip.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-        chip.setTextColor(selected ? Color.WHITE : Color.parseColor("#CBD5E1"));
+        int selectedText = isDarkTheme ? Color.WHITE : Color.parseColor("#1D4ED8");
+        chip.setTextColor(selected ? selectedText : COLOR_CHIP_TEXT);
         chip.setPadding(dp(ctx, 12), dp(ctx, 7), dp(ctx, 12), dp(ctx, 7));
         chip.setBackground(roundedBg(
                 ctx,
@@ -196,7 +276,6 @@ public class UiKit {
         sw.setShowText(false);
         sw.setSwitchMinWidth(dp(ctx, 50));
 
-        // High-contrast thumb (bright white when ON, light slate when OFF)
         GradientDrawable thumbOn = new GradientDrawable();
         thumbOn.setShape(GradientDrawable.OVAL);
         thumbOn.setSize(dp(ctx, 22), dp(ctx, 22));
@@ -206,14 +285,13 @@ public class UiKit {
         GradientDrawable thumbOff = new GradientDrawable();
         thumbOff.setShape(GradientDrawable.OVAL);
         thumbOff.setSize(dp(ctx, 22), dp(ctx, 22));
-        thumbOff.setColor(Color.parseColor("#E2E8F0"));
-        thumbOff.setStroke(dp(ctx, 2), Color.parseColor("#475569"));
+        thumbOff.setColor(isDarkTheme ? Color.parseColor("#E2E8F0") : Color.WHITE);
+        thumbOff.setStroke(dp(ctx, 2), Color.parseColor("#64748B"));
 
         StateListDrawable thumb = new StateListDrawable();
         thumb.addState(new int[]{android.R.attr.state_checked}, thumbOn);
         thumb.addState(new int[]{}, thumbOff);
 
-        // High-contrast track (vibrant blue when ON, visible slate gray when OFF)
         GradientDrawable trackOn = new GradientDrawable();
         trackOn.setShape(GradientDrawable.RECTANGLE);
         trackOn.setCornerRadius(dp(ctx, 14));
@@ -225,8 +303,8 @@ public class UiKit {
         trackOff.setShape(GradientDrawable.RECTANGLE);
         trackOff.setCornerRadius(dp(ctx, 14));
         trackOff.setSize(dp(ctx, 50), dp(ctx, 26));
-        trackOff.setColor(Color.parseColor("#475569"));
-        trackOff.setStroke(dp(ctx, 1), Color.parseColor("#64748B"));
+        trackOff.setColor(isDarkTheme ? Color.parseColor("#475569") : Color.parseColor("#CBD5E1"));
+        trackOff.setStroke(dp(ctx, 1), Color.parseColor("#94A3B8"));
 
         StateListDrawable track = new StateListDrawable();
         track.addState(new int[]{android.R.attr.state_checked}, trackOn);

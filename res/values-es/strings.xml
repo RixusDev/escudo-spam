@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Escudo Spam</string>
+    <string name="app_subtitle">Bloqueador sin conexión • 0 permisos</string>
+
+    <string name="tab_shield">Bloqueo</string>
+    <string name="tab_rules">Reglas</string>
+    <string name="tab_lists">Listas</string>
+    <string name="tab_config">Ajustes</string>
+
+    <string name="section_status">Estado del Sistema</string>
+    <string name="role_active_text">ACTIVO: Escudo Spam es tu bloqueador de llamadas predeterminado.</string>
+    <string name="role_paused_text">PAUSADO: Protección desactivada (sigue como bloqueador predeterminado, pero no bloqueará llamadas).</string>
+    <string name="role_inactive_text">INACTIVO: Toca abajo para definir Escudo Spam como bloqueador predeterminado.</string>
+    <string name="role_button_active">Bloqueador Predeterminado Activo</string>
+    <string name="role_button_paused">Bloqueador Predeterminado (Pausado)</string>
+    <string name="role_button_inactive">Activar como Bloqueador Predeterminado</string>
+    <string name="privacy_note">Privacidad: 100% sin conexión, 0 permisos, sin acceso a contactos y sin copias de seguridad.</string>
+    <string name="oem_hint_samsung">Consejo (Samsung): el bloqueo nativo de Teléfono / Smart Call se ejecuta antes que Escudo Spam, por lo que esas llamadas no aparecerán en este contador.</string>
+    <string name="oem_hint_generic">Consejo: la lista nativa de la app Teléfono se ejecuta antes que Escudo Spam, y las versiones actuales de Android no envían contactos guardados a bloqueadores de terceros.</string>
+    <string name="btn_battery_settings">Ajustes de Batería</string>
+    <string name="role_manager_unavailable">RoleManager no disponible en este dispositivo</string>
+    <string name="role_unavailable">El rol de filtrado de llamadas no está disponible</string>
+
+    <string name="section_stats">Resumen de Protección</string>
+    <string name="stats_today">Hoy</string>
+    <string name="stats_week">7 días</string>
+    <string name="stats_total">Total</string>
+    <string name="stats_last_none">Última llamada analizada: ninguna todavía (el contador diario se reinicia a medianoche).</string>
+    <string name="stats_last_format">Última llamada analizada: %1$s • Se reinicia a medianoche.</string>
+    <string name="status_blocked">Bloqueada</string>
+    <string name="status_allowed">Permitida</string>
+
+    <string name="section_rules">Reglas de Bloqueo</string>
+    <string name="rule_master_title">Protección activa</string>
+    <string name="rule_master_desc">Activa o desactiva todo el bloqueo</string>
+    <string name="rule_private_title">Bloquear números privados / ocultos</string>
+    <string name="rule_private_desc">Rechaza llamadas sin identificador</string>
+    <string name="rule_prefixes_title">Bloquear prefijos de spam</string>
+    <string name="rule_prefixes_desc">Toca los prefijos recomendados o añade los tuyos abajo</string>
+    <string name="rule_prefixes_recommended">Prefijos recomendados (toca para activar):</string>
+    <string name="rule_prefixes_active">Prefijos activos (toca × para quitar):</string>
+    <string name="rule_prefixes_hint">Prefijo personalizado (ej.: 114000)</string>
+    <string name="rule_ddds_title">Códigos de Área</string>
+    <string name="rule_ddds_desc">Compatible con códigos de 2 dígitos (BR) y 3 dígitos (EE. UU./Canadá)</string>
+    <string name="rule_ddds_recommended">Códigos rápidos (toca para activar):</string>
+    <string name="rule_ddds_active">Códigos activos:</string>
+    <string name="rule_ddds_hint">Añadir código (ej.: 415 o 11)</string>
+    <string name="rule_silent_title">Bloqueo silencioso</string>
+    <string name="rule_silent_desc">Rechaza sin sonar ni mostrar notificación de llamada perdida</string>
+    <string name="rule_skip_log_title">Ocultar del registro del teléfono</string>
+    <string name="rule_skip_log_desc">No guarda llamadas bloqueadas en la app Teléfono (solo aquí)</string>
+    <string name="rule_non_contacts_title">Bloquear todo fuera de contactos</string>
+    <string name="rule_non_contacts_desc">Bloquea cualquier desconocido con 0 permisos (Android protege tus contactos)</string>
+    <string name="rule_repeat_caller_title">Permitir llamada repetida (3 min)</string>
+    <string name="rule_repeat_caller_desc">Con "fuera de contactos" activo, permite el 2.º intento del mismo número en 3 minutos</string>
+    <string name="rule_schedule_title">Excepción por horario laboral</string>
+    <string name="rule_schedule_desc">Pausa el bloqueo de desconocidos en este horario (la Lista Negra sigue bloqueando)</string>
+    <string name="rule_schedule_start">Inicio (HH:MM)</string>
+    <string name="rule_schedule_end">Fin (HH:MM)</string>
+    <string name="btn_save_schedule">Guardar horario</string>
+    <string name="toast_schedule_saved">Horario guardado (%1$s – %2$s)</string>
+    <string name="toast_schedule_invalid">Usa el formato HH:MM (ej.: 08:00)</string>
+
+    <string name="section_lists">Lista Negra y Excepciones</string>
+    <string name="blacklist_title">Lista Negra (bloquear siempre)</string>
+    <string name="blacklist_hint">Número a bloquear (ej.: +14155551234)</string>
+    <string name="blacklist_empty">No hay números en la Lista Negra.</string>
+    <string name="whitelist_title">Lista Blanca (permitir siempre — prioridad)</string>
+    <string name="whitelist_hint">Número a permitir (ej.: 11988887777)</string>
+    <string name="whitelist_empty">No hay números en la Lista Blanca.</string>
+    <string name="blocked_list_title">Números Bloqueados</string>
+    <string name="btn_add">+ Añadir</string>
+    <string name="toast_added">Añadido: %1$s</string>
+    <string name="toast_removed">Eliminado: %1$s</string>
+    <string name="toast_invalid_number">Escribe solo dígitos</string>
+
+    <string name="section_tester">Simulador de Reglas</string>
+    <string name="tester_desc">Prueba cualquier número con tus reglas actuales sin hacer una llamada:</string>
+    <string name="tester_quick_label">Pruebas rápidas (1 toque):</string>
+    <string name="tester_quick_private">Privado / Oculto</string>
+    <string name="tester_hint">Ej.: +14155551234 o 03031234567</string>
+    <string name="btn_test_now">Probar ahora</string>
+    <string name="result_blocked">BLOQUEADO — %1$s</string>
+    <string name="result_allowed">PERMITIDO — %1$s</string>
+
+    <string name="section_history">Últimos Bloqueos</string>
+    <string name="section_history_full">Historial Completo de Bloqueos</string>
+    <string name="btn_view_all_history">Ver historial completo (%1$d) →</string>
+    <string name="btn_back">← Volver</string>
+    <string name="btn_clear">Limpiar todo</string>
+    <string name="history_empty">Todavía no hay llamadas bloqueadas.</string>
+    <string name="btn_allow">Permitir</string>
+    <string name="toast_added_whitelist">%1$s añadido a la Lista Blanca</string>
+    <string name="private_number_label">Privado/Oculto</string>
+    <string name="none_active">Ninguno seleccionado</string>
+
+    <string name="cfg_section_behavior">Comportamiento</string>
+    <string name="cfg_section_data">Datos y Limpieza</string>
+    <string name="cfg_btn_export">Exportar reglas y listas (JSON)</string>
+    <string name="cfg_btn_import">Importar reglas y listas (JSON)</string>
+    <string name="cfg_btn_clear_temp">Borrar archivos temporales</string>
+    <string name="cfg_btn_clear_cache">Borrar caché</string>
+    <string name="cfg_btn_clear_both">Borrar ambos (temporales + caché)</string>
+    <string name="cfg_btn_clear_history">Limpiar historial de bloqueos</string>
+    <string name="cfg_btn_reset_all">Restablecer todo a valores de fábrica</string>
+    <string name="cfg_reset_title">¿Restablecer todos los ajustes?</string>
+    <string name="cfg_reset_message">Se borrarán todas tus reglas, prefijos, códigos, listas, contadores e historial de bloqueos. Esta acción no se puede deshacer.</string>
+    <string name="cfg_reset_confirm">Restablecer</string>
+    <string name="cfg_cancel">Cancelar</string>
+    <string name="toast_temp_cleared">¡Archivos temporales borrados!</string>
+    <string name="toast_cache_cleared">¡Caché borrada!</string>
+    <string name="toast_both_cleared">¡Archivos temporales y caché borrados!</string>
+    <string name="toast_history_cleared">¡Historial de bloqueos limpiado!</string>
+    <string name="toast_reset_done">¡Ajustes restablecidos por defecto!</string>
+    <string name="cfg_btn_uninstall_wipe">Desinstalar y borrar todo</string>
+    <string name="cfg_uninstall_title">¿Desinstalar y borrar todo?</string>
+    <string name="cfg_uninstall_message">Esto borrará permanentemente todas las reglas, listas, historial, archivos temporales y caché de tu dispositivo, y abrirá la pantalla de información de Android para completar la desinstalación de forma segura (sin permisos extra).</string>
+    <string name="cfg_uninstall_confirm">Borrar y desinstalar</string>
+    <string name="toast_uninstall_ready">Todos los datos locales fueron borrados. Pulsa Desinstalar en la siguiente pantalla para finalizar.</string>
+    <string name="toast_export_ok">¡Copia de seguridad exportada!</string>
+    <string name="toast_export_err">No se pudo exportar la copia</string>
+    <string name="toast_import_ok">¡Reglas y listas importadas correctamente!</string>
+    <string name="toast_import_err">Archivo de copia inválido o ilegible</string>
+
+    <string name="cfg_section_appearance">Apariencia e Idioma</string>
+    <string name="cfg_theme_label">Tema:</string>
+    <string name="cfg_theme_system">Sistema</string>
+    <string name="cfg_theme_dark">Oscuro</string>
+    <string name="cfg_theme_light">Claro</string>
+    <string name="cfg_lang_label">Idioma:</string>
+    <string name="cfg_lang_system">Sistema</string>
+
+    <string name="cfg_section_about">Acerca de</string>
+    <string name="cfg_about_version">Versión: %1$s</string>
+    <string name="cfg_about_license">Licencia: MIT (Código abierto) • 0 permisos • 100% sin conexión</string>
+    <string name="cfg_about_ai">Transparencia: creado con ayuda de IA para resolver el spam telefónico manteniendo el código pequeño y auditable.</string>
+    <string name="cfg_about_obtainium">Actualizaciones: sigue el repositorio en Obtainium para recibir avisos sin añadir permiso de internet.</string>
+    <string name="cfg_btn_github">Abrir repositorio en GitHub</string>
+    <string name="cfg_btn_obtainium">Añadir a Obtainium</string>
+
+    <string name="reason_disabled">Protección desactivada</string>
+    <string name="reason_private_blocked">Número privado u oculto</string>
+    <string name="reason_private_allowed">Número privado permitido por reglas</string>
+    <string name="reason_whitelist">Permitido por Lista Blanca</string>
+    <string name="reason_blacklist">Está en la Lista Negra</string>
+    <string name="reason_prefix">Prefijo bloqueado (%1$s)</string>
+    <string name="reason_ddd">Código de área bloqueado (%1$s)</string>
+    <string name="reason_schedule_allowed">Permitido: excepción de horario laboral</string>
+    <string name="reason_repeat_caller_allowed">Permitido: llamada repetida en 3 min</string>
+    <string name="reason_non_contact_blocked">Número desconocido (fuera de contactos)</string>
+    <string name="reason_none">Ninguna regla de bloqueo activada</string>
+</resources>

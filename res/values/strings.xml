@@ -6,7 +6,7 @@
     <string name="tab_shield">Shield</string>
     <string name="tab_rules">Rules</string>
     <string name="tab_lists">Lists</string>
-    <string name="tab_test">Test</string>
+    <string name="tab_config">Settings</string>
 
     <string name="section_status">System Status</string>
     <string name="role_active_text">ACTIVE: Escudo Spam is your default call blocker.</string>
@@ -17,14 +17,15 @@
     <string name="role_button_inactive">Set as Default Call Blocker</string>
     <string name="privacy_note">Privacy: 100% offline, 0 permissions, no contacts access, and no backup.</string>
     <string name="oem_hint_samsung">Tip (Samsung): Samsung Phone\'s built-in blocklist / Smart Call runs before Escudo Spam, so calls blocked by it will not appear in this counter.</string>
-    <string name="oem_hint_generic">Tip: Your Phone app\'s built-in blocklist runs before Escudo Spam, and Android never sends saved contacts to third-party call screeners.</string>
+    <string name="oem_hint_generic">Tip: Your Phone app\'s built-in blocklist runs before Escudo Spam, and modern Android versions do not send saved contacts to third-party call screeners.</string>
     <string name="btn_battery_settings">App Battery Settings</string>
     <string name="role_manager_unavailable">RoleManager is unavailable on this device</string>
     <string name="role_unavailable">Call screening role is unavailable</string>
 
     <string name="section_stats">Protection Summary</string>
-    <string name="stats_today">Blocked today</string>
-    <string name="stats_total">Total blocked</string>
+    <string name="stats_today">Today</string>
+    <string name="stats_week">7 days</string>
+    <string name="stats_total">Total</string>
     <string name="stats_last_none">Last screened call: none yet (daily counter resets at midnight).</string>
     <string name="stats_last_format">Last screened call: %1$s • Resets at midnight.</string>
     <string name="status_blocked">Blocked</string>
@@ -39,7 +40,7 @@
     <string name="rule_prefixes_desc">Tap recommended chips or add custom prefixes below</string>
     <string name="rule_prefixes_recommended">Recommended prefixes (tap to toggle):</string>
     <string name="rule_prefixes_active">Active prefixes (tap × to remove):</string>
-    <string name="rule_prefixes_hint">Custom prefix (e.g. 282102)</string>
+    <string name="rule_prefixes_hint">Custom prefix (e.g. 114000)</string>
     <string name="rule_ddds_title">Blocked Area Codes</string>
     <string name="rule_ddds_desc">Supports 2-digit Brazil DDDs and 3-digit US/Canada area codes</string>
     <string name="rule_ddds_recommended">Quick area codes (tap to toggle):</string>
@@ -50,9 +51,16 @@
     <string name="rule_skip_log_title">Hide from phone call log</string>
     <string name="rule_skip_log_desc">Do not save blocked calls in the Phone app (keep only here)</string>
     <string name="rule_non_contacts_title">Block all non-contacts</string>
-    <string name="rule_non_contacts_desc">Blocks every unknown caller with 0 permissions (Android never sends saved contacts to CallScreeningService)</string>
+    <string name="rule_non_contacts_desc">Blocks every unknown caller with 0 permissions (modern Android skips saved contacts)</string>
     <string name="rule_repeat_caller_title">Allow repeat caller (3 min)</string>
-    <string name="rule_repeat_caller_desc">When blocking non-contacts, lets the 2nd call from the same number ring within 3 minutes (deliveries/emergencies)</string>
+    <string name="rule_repeat_caller_desc">When blocking non-contacts, lets the 2nd call from the same number ring within 3 minutes</string>
+    <string name="rule_schedule_title">Work hours exception</string>
+    <string name="rule_schedule_desc">Pause non-contact blocking during selected hours (Blacklist still blocks)</string>
+    <string name="rule_schedule_start">Start (HH:MM)</string>
+    <string name="rule_schedule_end">End (HH:MM)</string>
+    <string name="btn_save_schedule">Save hours</string>
+    <string name="toast_schedule_saved">Schedule saved (%1$s – %2$s)</string>
+    <string name="toast_schedule_invalid">Use HH:MM format (e.g. 08:00)</string>
 
     <string name="section_lists">Blacklist &amp; Whitelist</string>
     <string name="blacklist_title">Blacklist (always block)</string>
@@ -61,6 +69,7 @@
     <string name="whitelist_title">Whitelist (always allow — top priority)</string>
     <string name="whitelist_hint">Number to allow (e.g. 11988887777)</string>
     <string name="whitelist_empty">No numbers in Whitelist.</string>
+    <string name="blocked_list_title">Blocked Numbers</string>
     <string name="btn_add">+ Add</string>
     <string name="toast_added">Added: %1$s</string>
     <string name="toast_removed">Removed: %1$s</string>
@@ -86,6 +95,50 @@
     <string name="private_number_label">Private/Hidden</string>
     <string name="none_active">None selected</string>
 
+    <string name="cfg_section_behavior">Behavior</string>
+    <string name="cfg_section_data">Data &amp; Cleanup</string>
+    <string name="cfg_btn_export">Export rules &amp; lists (JSON)</string>
+    <string name="cfg_btn_import">Import rules &amp; lists (JSON)</string>
+    <string name="cfg_btn_clear_temp">Clear temporary files</string>
+    <string name="cfg_btn_clear_cache">Clear cache</string>
+    <string name="cfg_btn_clear_both">Clear both (temp + cache)</string>
+    <string name="cfg_btn_clear_history">Clear blocked history</string>
+    <string name="cfg_btn_reset_all">Reset everything to defaults</string>
+    <string name="cfg_reset_title">Reset all settings?</string>
+    <string name="cfg_reset_message">This will erase all your rules, prefixes, area codes, lists, counters, and blocked history. This cannot be undone.</string>
+    <string name="cfg_reset_confirm">Reset</string>
+    <string name="cfg_cancel">Cancel</string>
+    <string name="toast_temp_cleared">Temporary files cleared!</string>
+    <string name="toast_cache_cleared">Cache cleared!</string>
+    <string name="toast_both_cleared">Temporary files and cache cleared!</string>
+    <string name="toast_history_cleared">Blocked history cleared!</string>
+    <string name="toast_reset_done">All settings restored to defaults!</string>
+    <string name="cfg_btn_uninstall_wipe">Uninstall &amp; wipe all data</string>
+    <string name="cfg_uninstall_title">Uninstall and wipe all data?</string>
+    <string name="cfg_uninstall_message">This will permanently wipe all local rules, lists, history, temporary files, and cache from your device, then open Android App Info to finish uninstalling safely (no extra permissions required).</string>
+    <string name="cfg_uninstall_confirm">Wipe &amp; uninstall</string>
+    <string name="toast_uninstall_ready">All local data wiped. Tap Uninstall on the next screen to finish.</string>
+    <string name="toast_export_ok">Backup exported successfully!</string>
+    <string name="toast_export_err">Could not export backup</string>
+    <string name="toast_import_ok">Rules and lists imported successfully!</string>
+    <string name="toast_import_err">Invalid or unreadable backup file</string>
+
+    <string name="cfg_section_appearance">Appearance &amp; Language</string>
+    <string name="cfg_theme_label">Theme:</string>
+    <string name="cfg_theme_system">System</string>
+    <string name="cfg_theme_dark">Dark</string>
+    <string name="cfg_theme_light">Light</string>
+    <string name="cfg_lang_label">Language:</string>
+    <string name="cfg_lang_system">System</string>
+
+    <string name="cfg_section_about">About</string>
+    <string name="cfg_about_version">Version: %1$s</string>
+    <string name="cfg_about_license">License: MIT (Open Source) • 0 permissions • 100% offline</string>
+    <string name="cfg_about_ai">Transparency: Built with AI assistance to solve daily spam calls while keeping the codebase small and auditable.</string>
+    <string name="cfg_about_obtainium">Updates: Track this repo in Obtainium for automatic update alerts without adding internet permission.</string>
+    <string name="cfg_btn_github">Open GitHub Repository</string>
+    <string name="cfg_btn_obtainium">Add to Obtainium</string>
+
     <string name="reason_disabled">Protection disabled</string>
     <string name="reason_private_blocked">Private or hidden number</string>
     <string name="reason_private_allowed">Private number allowed by rules</string>
@@ -93,6 +146,7 @@
     <string name="reason_blacklist">In Blacklist</string>
     <string name="reason_prefix">Blocked prefix (%1$s)</string>
     <string name="reason_ddd">Blocked area code (%1$s)</string>
+    <string name="reason_schedule_allowed">Allowed: work hours exception</string>
     <string name="reason_repeat_caller_allowed">Allowed: repeat caller within 3 min</string>
     <string name="reason_non_contact_blocked">Unknown caller (not in contacts)</string>
     <string name="reason_none">No blocking rule matched</string>

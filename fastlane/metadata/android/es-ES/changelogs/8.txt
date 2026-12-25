@@ -1,0 +1,7 @@
+- Nuevo idioma Español (ES) y selector de idioma con banderas (PT / EN / ES / Sistema)
+- Soporte de tema Sistema, Oscuro y Claro
+- Contador de llamadas bloqueadas en los últimos 7 días junto a Hoy y Total
+- Nueva pestaña Ajustes con Comportamiento (excepción por horario laboral), Datos y Limpieza (exportar/importar JSON, limpiar temporales/caché/ambos, restablecer y desinstalar borrando todo), Apariencia y Acerca de
+- Simulador de Reglas y copia JSON integrados en la pestaña Reglas
+- Lista de Números Bloqueados con botón Permitir en 1 toque en la pestaña Listas
+- Mantiene 0 permisos y privacidad 100% sin conexión

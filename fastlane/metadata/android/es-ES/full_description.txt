@@ -1,0 +1,12 @@
+Escudo Spam es un bloqueador local, ligero (~77 KB) y de código abierto de llamadas de telemarketing y spam para Android (API 29+), basado en la API oficial CallScreeningService.
+
+Privacidad ante todo:
+- 0 permisos solicitados (sin INTERNET, sin READ_CONTACTS, sin almacenamiento ni ubicación)
+- 100% sin conexión: todas las reglas, listas e historial se guardan solo en tu teléfono
+- Exportación e importación de reglas en JSON mediante el selector nativo de Android (0 permisos)
+
+Funciones principales:
+- Interfaz organizada en 4 pestañas: Escudo (contadores Hoy / 7 días / Total), Reglas (prefijos, códigos de área, Simulador de Reglas y copia JSON), Listas (Lista Negra, Lista Blanca y Números Bloqueados) y Ajustes
+- Bloqueo opcional de todo fuera de contactos (0 permisos) con excepción de llamada repetida (3 min) y excepción por horario laboral
+- Tema claro, oscuro o del sistema, e idioma en Español, Portugués (BR) o Inglés
+- Herramientas de limpieza local y desinstalación segura borrando todos los datos

@@ -1,0 +1,7 @@
+- Added Spanish (ES) localization and 1-tap language selector with flags (PT / EN / ES / System)
+- Added System / Dark / Light theme support
+- Added 7-day blocked-call counter alongside Today and Total
+- New Settings tab with Behavior (work hours exception), Data & Cleanup (JSON export/import, clear temp/cache/both, reset defaults, safe uninstall & wipe), Appearance, and About
+- Moved Rule Simulator and Export/Import shortcut into the Rules tab
+- Added Blocked Numbers list with 1-tap Allow inside the Lists tab
+- Keeps 0 permissions and 100% offline privacy

@@ -17,6 +17,7 @@ public class SpamRulesEngine {
         BLACKLIST,
         PREFIX,
         DDD,
+        SCHEDULE_ALLOWED,
         REPEAT_CALLER_ALLOWED,
         NON_CONTACT_BLOCKED,
         NONE
@@ -32,6 +33,7 @@ public class SpamRulesEngine {
         public final List<String> whitelist;
         public final boolean blockNonContacts;
         public final boolean allowRepeatCaller;
+        public final boolean scheduleExceptionEnabled;
 
         public Rules(
                 boolean enabled,
@@ -42,7 +44,7 @@ public class SpamRulesEngine {
                 List<String> blacklist,
                 List<String> whitelist
         ) {
-            this(enabled, blockPrivate, blockPrefixesEnabled, prefixes, blockedDdds, blacklist, whitelist, false, false);
+            this(enabled, blockPrivate, blockPrefixesEnabled, prefixes, blockedDdds, blacklist, whitelist, false, false, false);
         }
 
         public Rules(
@@ -56,6 +58,21 @@ public class SpamRulesEngine {
                 boolean blockNonContacts,
                 boolean allowRepeatCaller
         ) {
+            this(enabled, blockPrivate, blockPrefixesEnabled, prefixes, blockedDdds, blacklist, whitelist, blockNonContacts, allowRepeatCaller, false);
+        }
+
+        public Rules(
+                boolean enabled,
+                boolean blockPrivate,
+                boolean blockPrefixesEnabled,
+                List<String> prefixes,
+                List<String> blockedDdds,
+                List<String> blacklist,
+                List<String> whitelist,
+                boolean blockNonContacts,
+                boolean allowRepeatCaller,
+                boolean scheduleExceptionEnabled
+        ) {
             this.enabled = enabled;
             this.blockPrivate = blockPrivate;
             this.blockPrefixesEnabled = blockPrefixesEnabled;
@@ -65,6 +82,7 @@ public class SpamRulesEngine {
             this.whitelist = whitelist == null ? Collections.emptyList() : whitelist;
             this.blockNonContacts = blockNonContacts;
             this.allowRepeatCaller = allowRepeatCaller;
+            this.scheduleExceptionEnabled = scheduleExceptionEnabled;
         }
     }
 
@@ -81,10 +99,20 @@ public class SpamRulesEngine {
     }
 
     public static Result evaluate(Rules rules, String rawNumber, boolean presentationPrivate) {
-        return evaluate(rules, rawNumber, presentationPrivate, false);
+        return evaluate(rules, rawNumber, presentationPrivate, false, false);
     }
 
     public static Result evaluate(Rules rules, String rawNumber, boolean presentationPrivate, boolean isRepeatCaller) {
+        return evaluate(rules, rawNumber, presentationPrivate, isRepeatCaller, false);
+    }
+
+    public static Result evaluate(
+            Rules rules,
+            String rawNumber,
+            boolean presentationPrivate,
+            boolean isRepeatCaller,
+            boolean inScheduleWindow
+    ) {
         if (!rules.enabled) {
             return new Result(false, ReasonCode.DISABLED, null);
         }
@@ -97,6 +125,9 @@ public class SpamRulesEngine {
                 return new Result(true, ReasonCode.PRIVATE_BLOCKED, null);
             }
             if (rules.blockNonContacts) {
+                if (rules.scheduleExceptionEnabled && inScheduleWindow) {
+                    return new Result(false, ReasonCode.SCHEDULE_ALLOWED, null);
+                }
                 return new Result(true, ReasonCode.NON_CONTACT_BLOCKED, null);
             }
             return new Result(false, ReasonCode.PRIVATE_ALLOWED, null);
@@ -109,7 +140,7 @@ public class SpamRulesEngine {
             return new Result(false, ReasonCode.WHITELIST, null);
         }
 
-        // 2. Blacklist always blocks (even on repeat calls)
+        // 2. Blacklist always blocks (even on repeat calls or work hours)
         if (matchesList(digits, national, rules.blacklist)) {
             return new Result(true, ReasonCode.BLACKLIST, null);
         }
@@ -121,11 +152,9 @@ public class SpamRulesEngine {
                 if (digits.startsWith(prefix) || national.startsWith(prefix)) {
                     return new Result(true, ReasonCode.PREFIX, prefix);
                 }
-                // Handle Brazil +55 followed by prefix (e.g. +550303...)
                 if (digits.startsWith("55") && digits.substring(2).startsWith(prefix)) {
                     return new Result(true, ReasonCode.PREFIX, prefix);
                 }
-                // Handle NANP +1 followed by 10-digit number (e.g. +1800... matching "800")
                 if (digits.startsWith("1") && digits.length() == 11 && digits.substring(1).startsWith(prefix)) {
                     return new Result(true, ReasonCode.PREFIX, prefix);
                 }
@@ -144,8 +173,11 @@ public class SpamRulesEngine {
             }
         }
 
-        // 5. Block all non-contacts (zero-permission: Android 10+ never sends saved contacts to CallScreeningService)
+        // 5. Block all non-contacts (0 permissions on modern Android)
         if (rules.blockNonContacts) {
+            if (rules.scheduleExceptionEnabled && inScheduleWindow) {
+                return new Result(false, ReasonCode.SCHEDULE_ALLOWED, null);
+            }
             if (rules.allowRepeatCaller && isRepeatCaller) {
                 return new Result(false, ReasonCode.REPEAT_CALLER_ALLOWED, null);
             }
@@ -153,6 +185,37 @@ public class SpamRulesEngine {
         }
 
         return new Result(false, ReasonCode.NONE, null);
+    }
+
+    /**
+     * Parses "HH:MM" (00:00..23:59) into minutes since midnight, or -1 if invalid.
+     */
+    public static int parseMinutesOfDay(String hhmm) {
+        if (hhmm == null) return -1;
+        String s = hhmm.trim();
+        int colon = s.indexOf(':');
+        if (colon <= 0 || colon >= s.length() - 1) return -1;
+        try {
+            int h = Integer.parseInt(s.substring(0, colon));
+            int m = Integer.parseInt(s.substring(colon + 1));
+            if (h < 0 || h > 23 || m < 0 || m > 59) return -1;
+            return h * 60 + m;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * Returns true if nowMinutes falls within [startMinutes, endMinutes), supporting overnight windows.
+     */
+    public static boolean isWithinScheduleWindow(int nowMinutes, int startMinutes, int endMinutes) {
+        if (nowMinutes < 0 || startMinutes < 0 || endMinutes < 0) return false;
+        if (startMinutes == endMinutes) return false;
+        if (startMinutes < endMinutes) {
+            return nowMinutes >= startMinutes && nowMinutes < endMinutes;
+        }
+        // Overnight window (e.g. 22:00 - 06:00)
+        return nowMinutes >= startMinutes || nowMinutes < endMinutes;
     }
 
     public static String digitsOnly(String input) {
@@ -167,21 +230,14 @@ public class SpamRulesEngine {
         return sb.toString();
     }
 
-    /**
-     * Normalizes Brazilian phone numbers by stripping country code (55) and carrier selection (0XX).
-     */
     public static String toNationalBrDigits(String digits) {
         String d = digits;
-        // Strip +55 country code when followed by 10 or 11 digits (or 0300/0303/0800)
         if (d.startsWith("55") && d.length() >= 12 && d.length() <= 13) {
             d = d.substring(2);
         }
-        // Strip long-distance carrier code: 0 + 2-digit CSP + 2-digit DDD + 8/9-digit number = 13 or 14 digits
         if (d.startsWith("0") && (d.length() == 13 || d.length() == 14)) {
             d = d.substring(3);
         }
-        // Strip single leading 0 before 2-digit DDD + 8/9-digit number = 11 or 12 digits
-        // Be careful not to strip 0300, 0303, 0800, 0500, 0900
         if (d.startsWith("0")
                 && !d.startsWith("0300")
                 && !d.startsWith("0303")
@@ -203,10 +259,6 @@ public class SpamRulesEngine {
         return null;
     }
 
-    /**
-     * Extracts 3-digit North American (US/Canada NANP) area code from 11-digit (+1 NXX...)
-     * or 10-digit (NXX...) numbers, where N is 2-9.
-     */
     public static String extractNanpAreaCode(String digits) {
         if (digits == null) return null;
         String ten;
@@ -233,7 +285,6 @@ public class SpamRulesEngine {
             if (rawDigits.equals(entryDigits) || national.equals(entryNational)) {
                 return true;
             }
-            // Suffix match for numbers stored with/without area or country code (minimum 8 digits)
             if (entryNational.length() >= 8 && (national.endsWith(entryNational) || rawDigits.endsWith(entryNational))) {
                 return true;
             }

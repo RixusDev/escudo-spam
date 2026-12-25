@@ -16,6 +16,10 @@ public class SpamEvaluator {
     }
 
     public static Result evaluate(Context context, String rawNumber, int presentation) {
+        return evaluate(context, rawNumber, presentation, false);
+    }
+
+    public static Result evaluate(Context context, String rawNumber, int presentation, boolean isRepeatCaller) {
         SpamPrefs prefs = new SpamPrefs(context);
 
         SpamRulesEngine.Rules rules = new SpamRulesEngine.Rules(
@@ -25,13 +29,15 @@ public class SpamEvaluator {
                 prefs.getPrefixes(),
                 prefs.getBlockedDdds(),
                 prefs.getBlacklist(),
-                prefs.getWhitelist()
+                prefs.getWhitelist(),
+                prefs.isBlockNonContacts(),
+                prefs.isAllowRepeatCaller()
         );
 
         boolean presentationPrivate = presentation == TelecomManager.PRESENTATION_RESTRICTED
                 || presentation == TelecomManager.PRESENTATION_UNKNOWN;
 
-        SpamRulesEngine.Result result = SpamRulesEngine.evaluate(rules, rawNumber, presentationPrivate);
+        SpamRulesEngine.Result result = SpamRulesEngine.evaluate(rules, rawNumber, presentationPrivate, isRepeatCaller);
         return new Result(result.shouldBlock, formatReason(context, result));
     }
 
@@ -51,6 +57,10 @@ public class SpamEvaluator {
                 return context.getString(R.string.reason_prefix, result.detail);
             case DDD:
                 return context.getString(R.string.reason_ddd, result.detail);
+            case REPEAT_CALLER_ALLOWED:
+                return context.getString(R.string.reason_repeat_caller_allowed);
+            case NON_CONTACT_BLOCKED:
+                return context.getString(R.string.reason_non_contact_blocked);
             case NONE:
             default:
                 return context.getString(R.string.reason_none);

@@ -15,7 +15,7 @@ A lightweight (~25 KB), 100% offline, open-source call spam blocker for Android 
 This project was created with **AI assistance** to solve a real personal annoyance (daily telemarketing calls without wanting to grant contacts or internet access to closed-source caller ID apps).
 
 Because of that, the codebase is intentionally kept **minimal and easy to audit**:
-- Only **5 pure Java source files** (`MainActivity`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`)
+- Only **6 pure Java source files** (`MainActivity`, `UiKit`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`)
 - **No third-party libraries**, no Gradle wrapper bloat, no analytics, and no trackers
 - **0 permissions** in `AndroidManifest.xml` — the Android OS itself enforces that the app cannot access the network or your contacts
 
@@ -59,9 +59,12 @@ To make sure **Escudo Spam** works as expected and to avoid confusion with empty
 
 ## Features
 
+- **Organized 4-tab interface:** dedicated tabs for **Shield** (status, daily/total counters, and compact recent history that expands to full history on tap), **Rules** (interactive toggleable chips for recommended prefixes & area codes plus custom add/remove), **Lists** (chip-based Blacklist & Whitelist), and **Test** (dedicated simulator with 1-tap sample numbers).
 - **Protection Summary:** daily blocked-call counter (resets automatically at midnight), all-time total, and timestamp of the last screened incoming call.
 - **Configurable spam prefixes:** blocks any prefix or country code worldwide (e.g. `1800`, `44`, `0303`, or call-center ranges like `114000`), automatically normalizing `+1` (US/CA) and `+55` / carrier codes `0XX` (Brazil).
 - **Blocked area codes:** supports both **3-digit US/Canada area codes** (e.g. `415`, `800`) and **2-digit Brazilian DDDs** (e.g. `11`, `21`).
+- **Block all non-contacts (optional, 0 permissions):** blocks every unknown caller without requesting `READ_CONTACTS` — Android 10+ never routes saved contacts to third-party `CallScreeningService` apps, so saved contacts always ring normally.
+- **Allow repeat caller (optional, 3 min):** when blocking non-contacts, allows the 2nd call from the same number within 3 minutes so deliveries or urgent calls can get through (explicit Blacklist entries remain blocked).
 - **Private / hidden callers:** optional toggle to reject calls without caller ID.
 - **Blacklist & Whitelist:** whitelist always takes priority.
 - **Silent blocking:** rejects calls without ringing or missed-call notifications (with an option to hide them from the system call log).

@@ -44,7 +44,7 @@ Como o **Escudo Spam** é 100% offline, ele não busca atualizações sozinho. P
 
 #### Atualizações automáticas via Obtainium (mantendo 0 permissões)
 
-[![Obter no Obtainium](https://img.shields.io/badge/Obter_no-Obtainium-6A1B9A?style=for-the-badge)](https://obtainium.imranr.dev/)
+[![Obter no Obtainium](https://img.shields.io/badge/Obter_no-Obtainium-6A1B9A?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/RixusDev/escudo-spam)
 
 1. Instale o [Obtainium](https://github.com/ImranR98/Obtainium).
 2. Toque em **Adicionar App** e cole `https://github.com/RixusDev/escudo-spam`.

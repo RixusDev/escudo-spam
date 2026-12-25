@@ -44,7 +44,7 @@ Because **Escudo Spam** is 100% offline, it does not check for updates on its ow
 
 #### Automatic updates via Obtainium (keeps 0 permissions)
 
-[![Get it on Obtainium](https://img.shields.io/badge/Get_it_on-Obtainium-6A1B9A?style=for-the-badge)](https://obtainium.imranr.dev/)
+[![Get it on Obtainium](https://img.shields.io/badge/Get_it_on-Obtainium-6A1B9A?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/RixusDev/escudo-spam)
 
 1. Install [Obtainium](https://github.com/ImranR98/Obtainium).
 2. Tap **Add App** and paste `https://github.com/RixusDev/escudo-spam`.

@@ -201,6 +201,10 @@ public class SpamRulesEngineTest {
         );
         assertTrue("strict non-contact blocks even repeat caller when toggle is off",
                 SpamRulesEngine.evaluate(strictNonContactRules, "+5511977776666", false, true).shouldBlock);
+        assertTrue("non-contact mode also blocks private/hidden callers",
+                SpamRulesEngine.evaluate(strictNonContactRules, "", true, false).shouldBlock);
+        assertEquals("non-contact private reasonCode", SpamRulesEngine.ReasonCode.NON_CONTACT_BLOCKED,
+                SpamRulesEngine.evaluate(strictNonContactRules, "", true, false).reasonCode);
 
         System.out.println("SpamRulesEngineTest: " + passed + " passed, " + failed + " failed.");
         if (failed > 0) {

@@ -59,7 +59,7 @@ To make sure **Escudo Spam** works as expected and to avoid confusion with empty
 
 - **Default Call Screening app required:** after installing, open the app and tap **Ativar como Bloqueador Padrão** so Android routes incoming calls to `SpamCallScreeningService`.
 - **Built-in / OEM blocking runs first:** if a number is already blocked by your Phone app's native blocklist or manufacturer spam filter (such as Samsung Smart Call / Auto Reject), Android rejects the call *before* invoking Escudo Spam — so it won't show up in Escudo Spam's counter or history.
-- **Saved contacts are never screened:** by Android 10+ privacy design, incoming calls from numbers saved in your contacts are never passed to third-party `CallScreeningService` apps. Only numbers outside your contacts are screened.
+- **Saved contacts are never screened:** by modern Android privacy design, incoming calls from numbers saved in your contacts are not passed to third-party `CallScreeningService` apps. Only numbers outside your contacts are screened.
 - **Battery optimization:** on devices with aggressive background restrictions (e.g., Samsung One UI *Deep Sleep*, Xiaomi, etc.), set **Settings → Apps → Escudo Spam → Battery → Unrestricted** so the service always responds within Android's 5-second screening window.
 
 ## Features
@@ -68,7 +68,7 @@ To make sure **Escudo Spam** works as expected and to avoid confusion with empty
 - **Protection Summary:** daily blocked-call counter (resets automatically at midnight), all-time total, and timestamp of the last screened incoming call.
 - **Configurable spam prefixes:** blocks any prefix or country code worldwide (e.g. `1800`, `44`, `0303`, or call-center ranges like `114000`), automatically normalizing `+1` (US/CA) and `+55` / carrier codes `0XX` (Brazil).
 - **Blocked area codes:** supports both **3-digit US/Canada area codes** (e.g. `415`, `800`) and **2-digit Brazilian DDDs** (e.g. `11`, `21`).
-- **Block all non-contacts (optional, 0 permissions):** blocks every unknown caller without requesting `READ_CONTACTS` — Android 10+ never routes saved contacts to third-party `CallScreeningService` apps, so saved contacts always ring normally.
+- **Block all non-contacts (optional, 0 permissions):** blocks every unknown caller without requesting `READ_CONTACTS` — on modern Android versions, saved contacts are not routed to third-party `CallScreeningService` apps, so saved contacts ring normally.
 - **Allow repeat caller (optional, 3 min):** when blocking non-contacts, allows the 2nd call from the same number within 3 minutes so deliveries or urgent calls can get through (explicit Blacklist entries remain blocked).
 - **Private / hidden callers:** optional toggle to reject calls without caller ID.
 - **Blacklist & Whitelist:** whitelist always takes priority.

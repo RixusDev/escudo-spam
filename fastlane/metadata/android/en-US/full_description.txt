@@ -1,0 +1,16 @@
+Escudo Spam is a lightweight (~53 KB), 100% offline, open-source call spam blocker for Android 10+ (API 29+), built on Android's official CallScreeningService API with zero third-party dependencies and zero requested permissions.
+
+Privacy & Security:
+- 0 permissions in AndroidManifest.xml (no INTERNET, no READ_CONTACTS, no location)
+- 100% offline: all rules and history stay locally on your device
+- allowBackup=false and debuggable=false
+- Small, auditable pure-Java codebase (MIT license)
+
+Features:
+- 4-tab interface: Shield (status, daily/total counters, expandable history), Rules (interactive prefix & area code chips), Lists (Blacklist & Whitelist), and Test (built-in rule simulator)
+- Block spam prefixes and country codes worldwide (e.g. 0303, 1800, 44) with automatic Brazil (+55 / 0XX) and US/Canada (+1) normalization
+- Block 2-digit Brazilian area codes (DDDs) and 3-digit US/Canada area codes
+- Optional "Block all non-contacts" mode with 0 permissions (modern Android versions do not send saved contacts to third-party CallScreeningService apps)
+- Optional "Allow repeat caller (3 min)" exception for deliveries and urgent calls
+- Silent blocking without ringing or missed-call notifications
+- Automatic English and Portuguese (BR) UI

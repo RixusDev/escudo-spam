@@ -29,6 +29,11 @@ public class SpamPrefs {
     private static final String KEY_TODAY_DATE = "today_blocked_date";
     private static final String KEY_TOTAL_COUNT = "total_blocked_count";
     private static final String KEY_LAST_SCREENED = "last_screened_info";
+    private static final String KEY_BLOCK_NON_CONTACTS = "block_non_contacts";
+    private static final String KEY_ALLOW_REPEAT_CALLER = "allow_repeat_caller";
+    private static final String KEY_RECENT_CALLERS = "recent_callers_map";
+
+    public static final long REPEAT_CALLER_WINDOW_MS = 3L * 60L * 1000L; // 3 minutes
 
     private static final String LEGACY_DEFAULT_PREFIXES = "0303, 0300, 0800, 4004, 4003, 4020, 3003";
     public static final String DEFAULT_PREFIXES_BR = "0303";
@@ -125,13 +130,86 @@ public class SpamPrefs {
     }
 
     public void addToWhitelist(String number) {
-        String digits = digitsOnly(number);
-        if (digits.isEmpty()) return;
-        List<String> current = getWhitelist();
-        if (current.contains(digits)) return;
-        String raw = getWhitelistRaw();
-        String updated = raw.isEmpty() ? digits : (raw + ", " + digits);
-        setWhitelistRaw(updated);
+        addDigitItem(KEY_WHITELIST, getWhitelist(), number);
+    }
+
+    public boolean togglePrefix(String prefix) {
+        return toggleDigitItem(KEY_PREFIXES, getPrefixes(), prefix);
+    }
+
+    public boolean addPrefix(String prefix) {
+        return addDigitItem(KEY_PREFIXES, getPrefixes(), prefix);
+    }
+
+    public void removePrefix(String prefix) {
+        removeDigitItem(KEY_PREFIXES, getPrefixes(), prefix);
+    }
+
+    public boolean toggleBlockedDdd(String ddd) {
+        return toggleDigitItem(KEY_BLOCKED_DDDS, getBlockedDdds(), ddd);
+    }
+
+    public boolean addBlockedDdd(String ddd) {
+        return addDigitItem(KEY_BLOCKED_DDDS, getBlockedDdds(), ddd);
+    }
+
+    public void removeBlockedDdd(String ddd) {
+        removeDigitItem(KEY_BLOCKED_DDDS, getBlockedDdds(), ddd);
+    }
+
+    public boolean addToBlacklist(String number) {
+        return addDigitItem(KEY_BLACKLIST, getBlacklist(), number);
+    }
+
+    public void removeFromBlacklist(String number) {
+        removeDigitItem(KEY_BLACKLIST, getBlacklist(), number);
+    }
+
+    public void removeFromWhitelist(String number) {
+        removeDigitItem(KEY_WHITELIST, getWhitelist(), number);
+    }
+
+    private boolean toggleDigitItem(String key, List<String> current, String value) {
+        String d = digitsOnly(value);
+        if (d.isEmpty()) return false;
+        List<String> updated = new ArrayList<>(current);
+        boolean added;
+        if (updated.contains(d)) {
+            updated.remove(d);
+            added = false;
+        } else {
+            updated.add(d);
+            added = true;
+        }
+        prefs.edit().putString(key, joinList(updated)).apply();
+        return added;
+    }
+
+    private boolean addDigitItem(String key, List<String> current, String value) {
+        String d = digitsOnly(value);
+        if (d.isEmpty()) return false;
+        List<String> updated = new ArrayList<>(current);
+        if (updated.contains(d)) return false;
+        updated.add(d);
+        prefs.edit().putString(key, joinList(updated)).apply();
+        return true;
+    }
+
+    private void removeDigitItem(String key, List<String> current, String value) {
+        String d = digitsOnly(value);
+        if (d.isEmpty()) return;
+        List<String> updated = new ArrayList<>(current);
+        updated.remove(d);
+        prefs.edit().putString(key, joinList(updated)).apply();
+    }
+
+    private static String joinList(List<String> items) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(items.get(i));
+        }
+        return sb.toString();
     }
 
     public boolean isSkipNotification() {
@@ -148,6 +226,54 @@ public class SpamPrefs {
 
     public void setSkipCallLog(boolean value) {
         prefs.edit().putBoolean(KEY_SKIP_CALL_LOG, value).apply();
+    }
+
+    public boolean isBlockNonContacts() {
+        return prefs.getBoolean(KEY_BLOCK_NON_CONTACTS, false);
+    }
+
+    public void setBlockNonContacts(boolean value) {
+        prefs.edit().putBoolean(KEY_BLOCK_NON_CONTACTS, value).apply();
+    }
+
+    public boolean isAllowRepeatCaller() {
+        return prefs.getBoolean(KEY_ALLOW_REPEAT_CALLER, false);
+    }
+
+    public void setAllowRepeatCaller(boolean value) {
+        prefs.edit().putBoolean(KEY_ALLOW_REPEAT_CALLER, value).apply();
+    }
+
+    /**
+     * Checks whether the same caller attempted to call within REPEAT_CALLER_WINDOW_MS
+     * and records the current attempt timestamp, pruning stale entries.
+     */
+    public boolean checkAndRecordRepeatCaller(String rawNumber) {
+        String digits = digitsOnly(rawNumber);
+        if (digits.isEmpty()) return false;
+        String key = SpamRulesEngine.toNationalBrDigits(digits);
+        long now = System.currentTimeMillis();
+        boolean isRepeat = false;
+
+        try {
+            JSONObject map = new JSONObject(prefs.getString(KEY_RECENT_CALLERS, "{}"));
+            JSONObject cleaned = new JSONObject();
+            java.util.Iterator<String> keys = map.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                long ts = map.optLong(k, 0L);
+                if (now - ts <= REPEAT_CALLER_WINDOW_MS) {
+                    cleaned.put(k, ts);
+                    if (k.equals(key)) {
+                        isRepeat = true;
+                    }
+                }
+            }
+            cleaned.put(key, now);
+            prefs.edit().putString(KEY_RECENT_CALLERS, cleaned.toString()).apply();
+        } catch (Exception ignored) {
+        }
+        return isRepeat;
     }
 
     public static class BlockedRecord {

@@ -15,7 +15,7 @@ Bloqueador local e leve (~25 KB) de chamadas de telemarketing e spam para Androi
 Este projeto foi criado com **ajuda de IA** para resolver um incômodo real do dia a dia (ligações diárias de telemarketing sem querer liberar acesso à agenda ou à internet para apps fechados de identificação de chamadas).
 
 Por isso, o código foi mantido propositalmente **pequeno e fácil de auditar**:
-- Apenas **5 arquivos Java puros** (`MainActivity`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`)
+- Apenas **6 arquivos Java puros** (`MainActivity`, `UiKit`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`)
 - **Sem bibliotecas de terceiros**, sem dependências pesadas, sem analytics e sem rastreadores
 - **0 permissões** no `AndroidManifest.xml` — o próprio sistema Android garante que o app não acessa rede nem contatos
 
@@ -59,9 +59,12 @@ Para garantir que o **Escudo Spam** funcione corretamente e entender quando o co
 
 ## Recursos
 
+- **Interface organizada em 4 abas:** abas dedicadas para **Bloqueio** (controle principal, contadores e resumo compacto do histórico que abre o histórico completo ao clicar), **Regras** (chips clicáveis com prefixos e DDDs recomendados + adição/remoção em 1 toque), **Listas** (Lista Negra e Lista Branca em chips interativos) e **Testar** (simulador separado com botões de teste rápido em 1 toque).
 - **Resumo de Proteção:** contador de chamadas bloqueadas no dia (reseta automaticamente à meia-noite), total acumulado e registro da última chamada analisada.
 - **Prefixos de spam:** bloqueio configurável para qualquer prefixo ou código de país (ex.: `0303`, `1800`, `44` ou faixas de centrais como `114000`), com normalização automática de números brasileiros (`+55`, operadora `0XX`) e norte-americanos (`+1`).
 - **DDDs / Códigos de área bloqueados:** suporta tanto **DDDs brasileiros de 2 dígitos** (ex.: `11`, `21`) quanto **códigos de área de 3 dígitos dos EUA/Canadá** (ex.: `415`, `800`).
+- **Bloquear tudo fora dos contatos (opcional, 0 permissões):** bloqueia qualquer número desconhecido sem pedir `READ_CONTACTS` — o Android 10+ nunca envia contatos salvos para apps de `CallScreeningService` de terceiros, então sua agenda continua tocando normalmente.
+- **Permitir chamada repetida (opcional, 3 min):** quando o bloqueio de desconhecidos está ativo, deixa passar a 2ª ligação do mesmo número em até 3 minutos para entregas ou emergências (números na Lista Negra continuam bloqueados).
 - **Privados / ocultos:** opção para rejeitar chamadas sem identificação.
 - **Lista Negra e Lista Branca:** a lista branca sempre tem prioridade.
 - **Bloqueio silencioso:** rejeita sem tocar e sem notificação de chamada perdida (com opção de ocultar do registro do Telefone).

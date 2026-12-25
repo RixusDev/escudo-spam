@@ -167,6 +167,41 @@ public class SpamRulesEngineTest {
         assertTrue("unrelated US number allowed",
                 !SpamRulesEngine.evaluate(intlRules, "+12125551234", false).shouldBlock);
 
+        // 9. Block all non-contacts + repeat caller exception (0-permission mode)
+        SpamRulesEngine.Rules nonContactRules = new SpamRulesEngine.Rules(
+                true, false, false,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.singletonList("11900001234"),
+                Collections.singletonList("11988887777"),
+                true,
+                true
+        );
+        assertTrue("unknown caller blocked on 1st attempt",
+                SpamRulesEngine.evaluate(nonContactRules, "+5511977776666", false, false).shouldBlock);
+        assertEquals("non-contact reasonCode", SpamRulesEngine.ReasonCode.NON_CONTACT_BLOCKED,
+                SpamRulesEngine.evaluate(nonContactRules, "+5511977776666", false, false).reasonCode);
+        assertTrue("repeat caller allowed on 2nd attempt within 3 min",
+                !SpamRulesEngine.evaluate(nonContactRules, "+5511977776666", false, true).shouldBlock);
+        assertEquals("repeat caller reasonCode", SpamRulesEngine.ReasonCode.REPEAT_CALLER_ALLOWED,
+                SpamRulesEngine.evaluate(nonContactRules, "+5511977776666", false, true).reasonCode);
+        assertTrue("whitelist beats non-contact blocking",
+                !SpamRulesEngine.evaluate(nonContactRules, "+5511988887777", false, false).shouldBlock);
+        assertTrue("blacklist STILL blocks even on repeat attempt",
+                SpamRulesEngine.evaluate(nonContactRules, "+5511900001234", false, true).shouldBlock);
+
+        SpamRulesEngine.Rules strictNonContactRules = new SpamRulesEngine.Rules(
+                true, false, false,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.emptyList(),
+                Collections.emptyList(),
+                true,
+                false
+        );
+        assertTrue("strict non-contact blocks even repeat caller when toggle is off",
+                SpamRulesEngine.evaluate(strictNonContactRules, "+5511977776666", false, true).shouldBlock);
+
         System.out.println("SpamRulesEngineTest: " + passed + " passed, " + failed + " failed.");
         if (failed > 0) {
             System.exit(1);

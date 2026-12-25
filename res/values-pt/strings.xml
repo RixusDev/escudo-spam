@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Escudo Spam</string>
-    <string name="app_subtitle">Bloqueador local de chamadas de telemarketing e spam</string>
+    <string name="app_subtitle">Bloqueador offline • 0 permissões</string>
+
+    <string name="tab_shield">Bloqueio</string>
+    <string name="tab_rules">Regras</string>
+    <string name="tab_lists">Listas</string>
+    <string name="tab_test">Testar</string>
 
     <string name="section_status">Status do Sistema</string>
     <string name="role_active_text">ATIVO: Escudo Spam é o bloqueador padrão de chamadas.</string>
+    <string name="role_paused_text">PAUSADO: Proteção desligada (o app segue como bloqueador padrão, mas nenhuma chamada será bloqueada).</string>
     <string name="role_inactive_text">INATIVO: Toque abaixo para definir o Escudo Spam como bloqueador padrão.</string>
     <string name="role_button_active">Bloqueador Padrão Ativado</string>
+    <string name="role_button_paused">Bloqueador Padrão (Pausado)</string>
     <string name="role_button_inactive">Ativar como Bloqueador Padrão</string>
-    <string name="privacy_note">Privacidade: 100% offline, sem permissão de internet, sem acesso aos contatos e sem backup.</string>
+    <string name="privacy_note">Privacidade: 100% offline, 0 permissões, sem acesso aos contatos e sem backup.</string>
+    <string name="oem_hint_samsung">Dica (Samsung): o bloqueio nativo do app Telefone / Smart Call roda antes do Escudo Spam, então chamadas barradas por ele não aparecem neste contador.</string>
+    <string name="oem_hint_generic">Dica: a lista nativa do app Telefone roda antes do Escudo Spam, e o Android nunca envia contatos salvos para bloqueadores de terceiros.</string>
+    <string name="btn_battery_settings">Configurações de Bateria</string>
     <string name="role_manager_unavailable">RoleManager indisponível neste aparelho</string>
     <string name="role_unavailable">Papel de bloqueio de chamadas indisponível</string>
 
@@ -16,7 +26,7 @@
     <string name="stats_today">Bloqueados hoje</string>
     <string name="stats_total">Total bloqueado</string>
     <string name="stats_last_none">Última chamada analisada: nenhuma ainda (reseta diariamente à meia-noite).</string>
-    <string name="stats_last_format">Última chamada analisada: %1$s • Contador diário reseta à meia-noite.</string>
+    <string name="stats_last_format">Última chamada analisada: %1$s • Reseta à meia-noite.</string>
     <string name="status_blocked">Bloqueada</string>
     <string name="status_allowed">Permitida</string>
 
@@ -26,36 +36,55 @@
     <string name="rule_private_title">Bloquear privados / ocultos</string>
     <string name="rule_private_desc">Rejeita chamadas sem número identificado</string>
     <string name="rule_prefixes_title">Bloquear prefixos de spam</string>
-    <string name="rule_prefixes_desc">Padrão seguro: 0303 (telemarketing Anatel). Edite se quiser adicionar outros.</string>
-    <string name="rule_prefixes_hint">Ex.: 0303</string>
-    <string name="rule_ddds_label">DDDs bloqueados (separados por vírgula)</string>
-    <string name="rule_ddds_hint">Ex.: 11, 21, 31</string>
+    <string name="rule_prefixes_desc">Toque nos prefixos recomendados ou adicione os seus abaixo</string>
+    <string name="rule_prefixes_recommended">Prefixos recomendados (toque para ativar/desativar):</string>
+    <string name="rule_prefixes_active">Prefixos ativos (toque em × para remover):</string>
+    <string name="rule_prefixes_hint">Prefixo personalizado (ex.: 282102)</string>
+    <string name="rule_ddds_title">DDDs / Códigos de Área</string>
+    <string name="rule_ddds_desc">Suporta DDDs de 2 dígitos (BR) e códigos de 3 dígitos (EUA/Canadá)</string>
+    <string name="rule_ddds_recommended">DDDs rápidos (toque para ativar/desativar):</string>
+    <string name="rule_ddds_active">DDDs / códigos ativos:</string>
+    <string name="rule_ddds_hint">Adicionar DDD (ex.: 11, 21)</string>
     <string name="rule_silent_title">Bloqueio silencioso</string>
     <string name="rule_silent_desc">Rejeita sem tocar e sem notificação de chamada perdida</string>
     <string name="rule_skip_log_title">Ocultar do histórico do celular</string>
     <string name="rule_skip_log_desc">Não salva chamadas bloqueadas no app Telefone (mantém só aqui)</string>
+    <string name="rule_non_contacts_title">Bloquear tudo fora dos contatos</string>
+    <string name="rule_non_contacts_desc">Bloqueia qualquer número desconhecido com 0 permissões (o Android nunca envia contatos salvos ao app)</string>
+    <string name="rule_repeat_caller_title">Permitir chamada repetida (3 min)</string>
+    <string name="rule_repeat_caller_desc">Com "fora dos contatos" ativo, libera a 2ª tentativa do mesmo número em até 3 minutos (entregas/emergências)</string>
 
     <string name="section_lists">Lista Negra e Exceções</string>
-    <string name="blacklist_label">Lista Negra (sempre bloquear — 1 por linha ou vírgula)</string>
-    <string name="blacklist_hint">Ex.: 11999990000</string>
-    <string name="whitelist_label">Lista Branca (sempre permitir — tem prioridade)</string>
-    <string name="whitelist_hint">Ex.: 11988887777</string>
-    <string name="btn_save_rules">Salvar Regras</string>
-    <string name="toast_rules_saved">Regras salvas!</string>
+    <string name="blacklist_title">Lista Negra (sempre bloquear)</string>
+    <string name="blacklist_hint">Número para bloquear (ex.: 11999990000)</string>
+    <string name="blacklist_empty">Nenhum número na Lista Negra.</string>
+    <string name="whitelist_title">Lista Branca (sempre permitir — prioridade)</string>
+    <string name="whitelist_hint">Número para permitir (ex.: 11988887777)</string>
+    <string name="whitelist_empty">Nenhum número na Lista Branca.</string>
+    <string name="btn_add">+ Adicionar</string>
+    <string name="toast_added">Adicionado: %1$s</string>
+    <string name="toast_removed">Removido: %1$s</string>
+    <string name="toast_invalid_number">Digite apenas números</string>
 
-    <string name="section_tester">Testar Número</string>
-    <string name="tester_desc">Simule uma ligação recebida com suas regras atuais:</string>
-    <string name="tester_hint">Ex.: 03031234567 ou 11987654321</string>
+    <string name="section_tester">Simulador de Regras</string>
+    <string name="tester_desc">Teste qualquer número com suas regras atuais sem precisar fazer ligação:</string>
+    <string name="tester_quick_label">Testes rápidos (1 toque):</string>
+    <string name="tester_quick_private">Privado / Oculto</string>
+    <string name="tester_hint">Ex.: 03031234567 ou +5511987654321</string>
     <string name="btn_test_now">Testar agora</string>
     <string name="result_blocked">BLOQUEADO — %1$s</string>
     <string name="result_allowed">PERMITIDO — %1$s</string>
 
-    <string name="section_history">Histórico de Bloqueios</string>
-    <string name="btn_clear">Limpar</string>
+    <string name="section_history">Últimos Bloqueios</string>
+    <string name="section_history_full">Histórico Completo de Bloqueios</string>
+    <string name="btn_view_all_history">Ver histórico completo (%1$d) →</string>
+    <string name="btn_back">← Voltar</string>
+    <string name="btn_clear">Limpar tudo</string>
     <string name="history_empty">Nenhuma chamada bloqueada ainda.</string>
     <string name="btn_allow">Permitir</string>
     <string name="toast_added_whitelist">%1$s adicionado à Lista Branca</string>
     <string name="private_number_label">Privado/Oculto</string>
+    <string name="none_active">Nenhum selecionado</string>
 
     <string name="reason_disabled">Proteção desativada</string>
     <string name="reason_private_blocked">Número privado ou oculto</string>
@@ -64,5 +93,7 @@
     <string name="reason_blacklist">Está na Lista Negra</string>
     <string name="reason_prefix">Prefixo bloqueado (%1$s)</string>
     <string name="reason_ddd">DDD bloqueado (%1$s)</string>
+    <string name="reason_repeat_caller_allowed">Permitido: chamada repetida em até 3 min</string>
+    <string name="reason_non_contact_blocked">Número desconhecido (fora dos contatos)</string>
     <string name="reason_none">Nenhuma regra de bloqueio acionada</string>
 </resources>

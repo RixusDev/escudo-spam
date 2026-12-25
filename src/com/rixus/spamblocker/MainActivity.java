@@ -219,6 +219,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        prefs.pruneRecentCallers();
         refreshAll();
     }
 
@@ -413,7 +414,12 @@ public class MainActivity extends Activity {
 
         UiKit.addSwitchRow(this, modesCard, getString(R.string.rule_repeat_caller_title),
                 getString(R.string.rule_repeat_caller_desc), prefs.isAllowRepeatCaller(),
-                checked -> prefs.setAllowRepeatCaller(checked));
+                checked -> {
+                    prefs.setAllowRepeatCaller(checked);
+                    if (!checked) {
+                        prefs.clearRecentCallers();
+                    }
+                });
 
         UiKit.addDivider(this, modesCard);
 
@@ -679,6 +685,7 @@ public class MainActivity extends Activity {
         Button clearBtn = UiKit.createSmallButton(this, getString(R.string.btn_clear), UiKit.COLOR_RED);
         clearBtn.setOnClickListener(v -> {
             prefs.clearBlockedHistory();
+            prefs.clearRecentCallers();
             refreshFullHistory();
             refreshHistoryPreview();
         });

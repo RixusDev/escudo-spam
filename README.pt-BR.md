@@ -2,30 +2,35 @@
 
 [🇺🇸 English](README.md) | **🇧🇷 Português (BR)** | [🇪🇸 Español](README.es.md)
 
-Bloqueador local e leve (~77 KB) de chamadas de telemarketing e spam para Android (API 29+), construído sobre a API oficial `CallScreeningService`, sem dependências externas e com **0 permissões solicitadas**.
+[![Última Release](https://img.shields.io/github/v/release/RixusDev/escudo-spam?style=flat-square&color=2563EB)](https://github.com/RixusDev/escudo-spam/releases/latest)
+[![CI Build e Testes](https://img.shields.io/github/actions/workflow/status/RixusDev/escudo-spam/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/RixusDev/escudo-spam/actions)
+[![Android 10+](https://img.shields.io/badge/Android-10%2B%20(API%2029%2B)-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/RixusDev/escudo-spam/releases/latest)
+[![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-blue?style=flat-square)](LICENSE)
+
+Bloqueador local e leve (~110 KB) de chamadas de telemarketing e spam para Android (API 29+), construído sobre a API oficial `CallScreeningService`, **sem dependências externas**, **sem acesso aos contatos** e com **bloqueio de chamadas 100% offline**.
 
 ---
 
-## Capturas de Tela (v1.5)
+## Capturas de Tela (v1.6)
 
-| Bloqueio e Resumo (7 dias) | Regras, Simulador e Backup |
+| Bloqueio, Pausa e Gráficos (7 dias) | Regras, Curingas e Simulador |
 | :---: | :---: |
-| <img src="docs/preview-pt-1.png" alt="Escudo Spam v1.5 — Aba Bloqueio" width="260" /> | <img src="docs/preview-pt-2.png" alt="Escudo Spam v1.5 — Aba Regras" width="260" /> |
+| <img src="docs/preview-pt-1.png" alt="Escudo Spam v1.6 — Aba Bloqueio" width="260" /> | <img src="docs/preview-pt-2.png" alt="Escudo Spam v1.6 — Aba Regras" width="260" /> |
 
-| Listas e Números Bloqueados | Config, Tema e Idiomas |
+| Listas com Busca e Bloqueados | Config, Dias da Semana e Updates |
 | :---: | :---: |
-| <img src="docs/preview-pt-3.png" alt="Escudo Spam v1.5 — Aba Listas" width="260" /> | <img src="docs/preview-pt-4.png" alt="Escudo Spam v1.5 — Aba Config" width="260" /> |
+| <img src="docs/preview-pt-3.png" alt="Escudo Spam v1.6 — Aba Listas" width="260" /> | <img src="docs/preview-pt-4.png" alt="Escudo Spam v1.6 — Aba Config" width="260" /> |
 
 ---
 
 ## Transparência e Desenvolvimento
 
-Este projeto foi criado com **ajuda de IA** para resolver um incômodo real do dia a dia (ligações diárias de telemarketing sem querer liberar acesso à agenda ou à internet para apps fechados de identificação de chamadas).
+Este projeto foi criado com **ajuda de IA** para resolver um incômodo real do dia a dia (ligações diárias de telemarketing sem querer liberar acesso à agenda para apps fechados de identificação de chamadas).
 
 Por isso, o código foi mantido propositalmente **pequeno e fácil de auditar**:
-- Apenas **6 arquivos Java puros** (`MainActivity`, `UiKit`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`)
-- **Sem bibliotecas de terceiros**, sem dependências pesadas, sem analytics e sem rastreadores
-- **0 permissões** no `AndroidManifest.xml` — o próprio sistema Android garante que o app não acessa rede nem contatos
+- Apenas **8 arquivos Java puros** (`MainActivity`, `UiKit`, `SpamCallScreeningService`, `SpamEvaluator`, `SpamRulesEngine`, `SpamPrefs`, `UpdateChecker`, `ApkUpdateProvider`)
+- **Sem bibliotecas de terceiros**, sem Gradle/AndroidX pesado, sem analytics e sem rastreadores
+- **Apenas 2 permissões** no `AndroidManifest.xml` (`INTERNET` e `REQUEST_INSTALL_PACKAGES`), usadas **exclusivamente** para verificar e instalar Releases oficiais do GitHub com **validação SHA-256** — nunca pede `READ_CONTACTS`, armazenamento nem localização
 
 Revisões de código, sugestões e pull requests são muito bem-vindos.
 
@@ -33,89 +38,80 @@ Revisões de código, sugestões e pull requests são muito bem-vindos.
 
 Baixe o APK assinado diretamente na página de [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest):
 
-1. Baixe `escudo-spam.apk` na release mais recente (com hash SHA-256 nas notas da release).
+1. Baixe `escudo-spam.apk` na release mais recente (acompanha `escudo-spam.apk.sha256` para conferência).
 2. Instale no celular Android (Android 10+ / API 29+).
 3. Abra o **Escudo Spam** e toque em **Ativar como Bloqueador Padrão**.
 
-> **Testado em:** Samsung Galaxy S23 FE (Android 16 / One UI). Deve funcionar em qualquer aparelho com Android 10+ (API 29+), podendo variar conforme o filtro nativo e a gestão de bateria da fabricante. Testou em outro aparelho? Compartilhe seu relato na [Issue #14](https://github.com/RixusDev/escudo-spam/issues/14).
->
-> **Idiomas e Regiões:** Interface nativa em **Português (BR)**, **Inglês** e **Espanhol** (segue o idioma do Android ou pode ser trocada em 1 toque na aba **Config**). Funciona com números **brasileiros e internacionais** — suporta prefixos/códigos de país globais (`0303`, `1800`, `44`), DDDs brasileiros de 2 dígitos (`+55`, operadora `0XX`), códigos de área de 3 dígitos dos EUA/Canadá (`+1 NXX...`) e lista negra/branca por correspondência exata ou sufixo. O prefixo `0303` vem pré-preenchido automaticamente no Brasil (`BR`) e vazio em outras regiões.
+> **Idiomas e Regiões:** Interface nativa em **Português (BR)**, **Inglês** e **Espanhol** (segue o Android ou troca em 1 toque em **Config** com bandeiras). Suporta prefixos globais (`0303`, `1800`, `+44`, `900`, `800`), curingas `*` (`11999*`, `*4004*`), DDDs brasileiros de 2 dígitos (`+55`, operadora `0XX`) e códigos de área dos EUA/Canadá (`+1 NXX...`).
 
 ### Como atualizar
 
-Como o **Escudo Spam** é 100% offline, ele não busca atualizações sozinho. Para atualizar sem perder suas regras, listas e contadores, baixe o novo `escudo-spam.apk` em [**Releases**](https://github.com/RixusDev/escudo-spam/releases/latest) e instale **por cima do app atual, sem desinstalar** (e, se quiser, exporte um backup JSON antes).
-
-#### Atualizações automáticas via Obtainium (mantendo 0 permissões)
+- **Atualizador interno via GitHub (v1.6+):** Verifica automaticamente `api.github.com/repos/RixusDev/escudo-spam/releases/latest` no máximo 1 vez a cada 24h usando `ETag` (`304 Not Modified`). Quando sair uma versão nova, aparece um banner no topo com botão **Ver novidades** e **Atualizar** (baixa, confere o **SHA-256** e abre o instalador direto no app, com opção reserva pelo navegador). Pode ser desativado a qualquer momento em **Config → Sobre**.
+- **Ou via Obtainium:**
 
 [![Obter no Obtainium](https://img.shields.io/badge/Obter_no-Obtainium-6A1B9A?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/RixusDev/escudo-spam)
 
-1. Instale o [Obtainium](https://github.com/ImranR98/Obtainium).
-2. Toque no selo acima (ou em **Adicionar App** e cole `https://github.com/RixusDev/escudo-spam`).
-3. O Obtainium avisa sempre que sair uma Release nova e atualiza o APK com 1 toque, mantendo o **Escudo Spam** 100% offline.
-
 ### Como desinstalar com segurança
 
-Use o botão **Config → Dados e Limpeza → Desinstalar e apagar tudo** dentro do app para apagar todas as regras, listas, histórico, arquivos temporários e cache antes de abrir a tela do Android para concluir a desinstalação (sem nenhuma permissão extra) — ou desinstale normalmente pelas Configurações do Android (`adb uninstall com.rixus.spamblocker`).
+Use **Config → Dados e Limpeza → Desinstalar e apagar tudo** dentro do app para apagar permanentemente todas as regras, listas, histórico, arquivos temporários e cache antes de abrir a tela do Android para concluir a desinstalação — ou desinstale normalmente pelas Configurações do Android (`adb uninstall com.rixus.spamblocker`).
+
+## Compatibilidade Testada
+
+| Aparelho | Android / Sistema | Versão | Status | Data |
+| :--- | :--- | :---: | :---: | :---: |
+| Samsung Galaxy S23 FE | Android 16 / One UI | v1.6 | Verificado | 28/12/2026 |
+
+Testou em Xiaomi, Motorola, Pixel ou Android 10–14? Compartilhe seu relato na [**Issue #14**](https://github.com/RixusDev/escudo-spam/issues/14) ou abra um [Relato de Compatibilidade](.github/ISSUE_TEMPLATE/compatibility.md).
 
 ## Privacidade e Segurança
 
-- **Zero permissões solicitadas:** não pede acesso à internet (`INTERNET`), contatos (`READ_CONTACTS`), armazenamento nem localização.
-- **100% offline:** todas as regras, listas e históricos ficam armazenados localmente em `SharedPreferences` com `MODE_PRIVATE`. A exportação/importação JSON usa o seletor nativo do Android (Storage Access Framework, 0 permissões).
-- **Hardened:** `android:allowBackup="false"` e `android:debuggable="false"`.
-- **Serviço protegido:** `SpamCallScreeningService` exige `android.permission.BIND_SCREENING_SERVICE` (apenas o Android Telecom pode invocá-lo).
+- **Bloqueio 100% offline:** números recebidos, regras, listas e histórico nunca saem do aparelho (`SharedPreferences`, `MODE_PRIVATE`).
+- **Zero acesso a contatos, arquivos ou localização:** a exportação/importação JSON usa o seletor nativo do Android (Storage Access Framework, 0 permissões).
+- **Canal de atualização auditável:** `INTERNET` + `REQUEST_INSTALL_PACKAGES` conectam-se exclusivamente em HTTPS às Releases de `RixusDev/escudo-spam` com conferência `SHA-256` e limpeza automática do cache.
+- **Hardened:** `android:allowBackup="false"`, `android:debuggable="false"` e `SpamCallScreeningService` exige `android.permission.BIND_SCREENING_SERVICE`.
 
 ## Como funciona no Android (Observações importantes)
 
-- **Precisa estar como bloqueador padrão:** após instalar, abra o app e toque em **Ativar como Bloqueador Padrão** para que o Android passe a enviar as chamadas para o `SpamCallScreeningService`.
-- **O bloqueio nativo do aparelho roda primeiro:** se o número já estiver bloqueado na lista nativa do app Telefone ou pelo filtro da fabricante (como Samsung Smart Call / Bloqueio Automático), o sistema rejeita a ligação *antes* de acionar o Escudo Spam — nesse caso ela não aparece no contador nem no histórico do app.
-- **Contatos salvos não são enviados ao app:** nas versões atuais do Android, por política de privacidade do sistema, chamadas de números salvos na sua agenda não são repassadas para apps de `CallScreeningService` de terceiros. O Escudo Spam analisa apenas números fora dos seus contatos.
-- **Otimização de bateria:** em aparelhos com economia agressiva em segundo plano (como Samsung One UI *Suspensão profunda*, Xiaomi, etc.), recomenda-se configurar **Configurações → Aplicativos → Escudo Spam → Bateria → Sem restrições** para garantir que o serviço responda dentro do limite de 5 segundos do Android.
+- **Precisa estar como bloqueador padrão:** toque em **Ativar como Bloqueador Padrão** na tela inicial para o Android enviar as chamadas ao `SpamCallScreeningService`.
+- **O bloqueio nativo do aparelho roda primeiro:** números já bloqueados no app Telefone ou pelo Samsung Smart Call são rejeitados *antes* do Escudo Spam ser acionado.
+- **Contatos salvos não são enviados ao app:** por privacidade do Android moderno, chamadas de contatos salvos nunca passam por bloqueadores de terceiros.
+- **Otimização de bateria:** em aparelhos com suspensão agressiva (Samsung *Suspensão profunda*, Xiaomi, etc.), configure **Configurações → Aplicativos → Escudo Spam → Bateria → Sem restrições**.
 
 ## Recursos
 
-- **Interface organizada em 4 abas:**
-  - **Bloqueio:** controle principal, status do bloqueador padrão, contadores **Hoje / 7 dias / Total** e resumo compacto do histórico (clique para ver o histórico completo).
-  - **Regras:** chips clicáveis para prefixos e DDDs recomendados, bloqueio silencioso, **Simulador de Regras** embutido e atalho de **Exportar / Importar regras (JSON)**.
-  - **Listas:** **Lista Negra** e **Lista Branca** em chips interativos + cartão dedicado de **Números Bloqueados** com botão **Permitir** em 1 toque e botão **Limpar**.
-  - **Config:** **Comportamento** (bloquear fora dos contatos, chamada repetida em 3 min, privados/ocultos e **Exceção por horário / expediente**), **Dados e Limpeza** (exportar/importar JSON, 3 botões de limpeza para temporários, cache ou ambos, limpar histórico, restaurar padrão e **Desinstalar e apagar tudo**), **Aparência e Idioma** (tema Sistema/Escuro/Claro + seletor de idioma com bandeiras `PT` / `EN` / `ES`) e **Sobre** (versão, GitHub, Obtainium, licença MIT e transparência de IA).
-- **Prefixos e DDDs configuráveis:** bloqueia prefixos e códigos de país globais (`0303`, `1800`, `44`, `114000`), DDDs brasileiros de 2 dígitos (`+55`, operadora `0XX`) e códigos de área de 3 dígitos dos EUA/Canadá (`+1 NXX...`).
-- **Bloquear tudo fora dos contatos (opcional, 0 permissões):** bloqueia desconhecidos sem pedir `READ_CONTACTS`, com opção de **permitir chamada repetida em 3 min** e **exceção por horário de expediente** (pausa o bloqueio de desconhecidos no horário escolhido mantendo a Lista Negra ativa).
+- **Interface em 4 abas com ícones vetoriais e pílula de status no topo:**
+  - **Bloqueio:** indicador `Ativo`/`Pausado`/`Desligado`, **Pausa temporária** (`30 min` / `1 hora` com retorno automático), contadores **Hoje / 7 dias / Total**, **gráfico de barras de 7 dias** (toque nas barras para ver o dia), **barrinhas de motivos** e histórico expansível.
+  - **Regras:** prefixos regionais (`BR`, `US`, `UK`, `ES`, `MX`), **curingas `*`** (`11999*`, `*4004*`), DDDs/códigos de área, modo **Apenas silenciar** vs. rejeitar na hora, **Simulador de Regras** mostrando o número normalizado e atalho **Exportar/Importar (JSON)**.
+  - **Listas:** **busca em tempo real**, **Lista Negra** com curingas, **Lista Branca** (prioridade máxima) e **Números Bloqueados** com botões **Permitir**, **Bloquear** e **Copiar**.
+  - **Config:** **Comportamento** (bloquear fora dos contatos, chamada repetida em 3 min, privados/ocultos e **Exceção por horário** com **dias da semana Seg–Dom** + **timeline visual 24h**), **Dados e Limpeza** (backup JSON, 3 botões para temporários/cache/ambos, limpar histórico, restaurar padrão e **Desinstalar e apagar tudo**), **Aparência e Idioma** (tema Sistema/Escuro/Claro + bandeiras `PT` / `EN` / `ES`) e **Sobre e Atualizações** (checagem automática GitHub, botão manual e Obtainium).
 
 ## FAQ (Perguntas Frequentes)
 
-### 1. Como testar minhas regras de bloqueio com segurança?
-Abra a aba **Regras** e use o cartão **Simulador de Regras**. Digite qualquer número (ex.: `03031234567`) ou toque em um dos testes rápidos e pressione **Testar agora** para ver se ele seria bloqueado ou permitido sem fazer ligações reais.
+### 1. Como testar minhas regras com segurança?
+Abra **Regras → Simulador de Regras**, digite qualquer número (ex.: `+55 015 11 4004-1234`) ou toque em um teste rápido e pressione **Testar agora** para ver o resultado e como o número foi normalizado.
 
-### 2. O que acontece se um número estiver na lista branca e na lista negra?
-**A lista branca sempre tem prioridade.** Se um número estiver cadastrado na sua lista branca, o Escudo Spam sempre permitirá a chamada, mesmo que ele corresponda à lista negra, DDDs bloqueados ou prefixos de spam.
+### 2. O que acontece se um número estiver na Lista Branca e na Lista Negra?
+**A Lista Branca sempre tem prioridade**, mesmo contra curingas da Lista Negra, DDDs ou bloqueio fora dos contatos.
 
-### 3. Como fazer backup das minhas regras antes de trocar de celular?
-Vá em **Regras** (ou **Config → Dados e Limpeza**) e toque em **Exportar regras e listas (JSON)** para salvar um arquivo de backup onde preferir usando o seletor nativo do Android (0 permissões). No celular novo, toque em **Importar regras e listas (JSON)**.
+### 3. Como fazer backup antes de trocar de celular?
+Vá em **Regras** (ou **Config → Dados e Limpeza**) e toque em **Exportar regras e listas (JSON)**. No aparelho novo, toque em **Importar regras e listas (JSON)**.
 
 ## Como compilar do zero
 
-O projeto compila diretamente com OpenJDK 17 e Android SDK (`platforms;android-35` e `build-tools;35.0.0`), sem precisar de Gradle:
+Compila diretamente com OpenJDK 17 e Android SDK (`platforms;android-35` e `build-tools;35.0.0`), sem Gradle:
 
 ```bash
 KEYSTORE_PASS="escolha-uma-senha" JAVA_HOME=/caminho/para/jdk17 ANDROID_SDK_ROOT=/caminho/para/android-sdk ./build.sh
 ```
 
-Para rodar os testes unitários (sem precisar do Android SDK):
+Para rodar os testes unitários (**76 testes**, sem precisar do Android SDK):
 
 ```bash
 javac --release 11 -d build/test-classes src/com/rixus/spamblocker/SpamRulesEngine.java tests/SpamRulesEngineTest.java
 java -cp build/test-classes com.rixus.spamblocker.SpamRulesEngineTest
 ```
 
-O script gera e assina o APK em `build/escudo-spam.apk` (criando uma keystore local `escudo-spam.keystore` ignorada pelo Git).
-
-> **Aviso sobre a chave de assinatura:** Se você compilar do código-fonte gerando sua própria keystore local, o Android não permitirá instalar esse APK por cima do APK oficial da Release porque a assinatura é diferente. Nesse caso, exporte suas regras em JSON, desinstale o app, instale sua compilação e importe o backup.
-
-### Instalar via ADB
-
-```bash
-adb install -r build/escudo-spam.apk
-```
+Veja o histórico completo de versões em [CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 

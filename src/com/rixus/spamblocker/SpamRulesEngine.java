@@ -11,6 +11,7 @@ public class SpamRulesEngine {
 
     public enum ReasonCode {
         DISABLED,
+        PAUSED,
         PRIVATE_BLOCKED,
         PRIVATE_ALLOWED,
         WHITELIST,
@@ -22,6 +23,9 @@ public class SpamRulesEngine {
         NON_CONTACT_BLOCKED,
         NONE
     }
+
+    // Weekday bitmask matching Calendar.SUNDAY(1)..Calendar.SATURDAY(7) -> bit 0..6
+    public static final int DEFAULT_WORKDAYS_MASK = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5); // Mon-Fri = 62
 
     public static class Rules {
         public final boolean enabled;
@@ -113,8 +117,22 @@ public class SpamRulesEngine {
             boolean isRepeatCaller,
             boolean inScheduleWindow
     ) {
+        return evaluate(rules, rawNumber, presentationPrivate, isRepeatCaller, inScheduleWindow, false);
+    }
+
+    public static Result evaluate(
+            Rules rules,
+            String rawNumber,
+            boolean presentationPrivate,
+            boolean isRepeatCaller,
+            boolean inScheduleWindow,
+            boolean isTemporarilyPaused
+    ) {
         if (!rules.enabled) {
             return new Result(false, ReasonCode.DISABLED, null);
+        }
+        if (isTemporarilyPaused) {
+            return new Result(false, ReasonCode.PAUSED, null);
         }
 
         String digits = digitsOnly(rawNumber);
@@ -145,10 +163,19 @@ public class SpamRulesEngine {
             return new Result(true, ReasonCode.BLACKLIST, null);
         }
 
-        // 3. Blocked prefixes (international country/area prefixes, 0303, call-center ranges)
+        // 3. Blocked prefixes (supports exact prefixes or '*' wildcards)
         if (rules.blockPrefixesEnabled) {
             for (String prefix : rules.prefixes) {
                 if (prefix == null || prefix.isEmpty()) continue;
+                if (prefix.indexOf('*') >= 0) {
+                    if (matchesWildcard(digits, prefix)
+                            || matchesWildcard(national, prefix)
+                            || (digits.startsWith("55") && matchesWildcard(digits.substring(2), prefix))
+                            || (digits.startsWith("1") && digits.length() == 11 && matchesWildcard(digits.substring(1), prefix))) {
+                        return new Result(true, ReasonCode.PREFIX, prefix);
+                    }
+                    continue;
+                }
                 if (digits.startsWith(prefix) || national.startsWith(prefix)) {
                     return new Result(true, ReasonCode.PREFIX, prefix);
                 }
@@ -218,6 +245,113 @@ public class SpamRulesEngine {
         return nowMinutes >= startMinutes || nowMinutes < endMinutes;
     }
 
+    /**
+     * Checks both weekday bitmask (Calendar.SUNDAY=1..Calendar.SATURDAY=7) and time window.
+     */
+    public static boolean isWithinSchedule(
+            int calendarDayOfWeek,
+            int nowMinutes,
+            int startMinutes,
+            int endMinutes,
+            int daysMask
+    ) {
+        if (calendarDayOfWeek < 1 || calendarDayOfWeek > 7 || daysMask == 0) return false;
+        int dayBit = 1 << (calendarDayOfWeek - 1);
+        if ((daysMask & dayBit) == 0) return false;
+        return isWithinScheduleWindow(nowMinutes, startMinutes, endMinutes);
+    }
+
+    /**
+     * Linear-time glob matcher supporting '*' wildcard (matches 0 or more digits).
+     */
+    public static boolean matchesWildcard(String text, String pattern) {
+        if (text == null || pattern == null || pattern.isEmpty()) return false;
+        int ti = 0, pi = 0, starIdx = -1, matchIdx = 0;
+        while (ti < text.length()) {
+            if (pi < pattern.length() && pattern.charAt(pi) == text.charAt(ti)) {
+                ti++;
+                pi++;
+            } else if (pi < pattern.length() && pattern.charAt(pi) == '*') {
+                starIdx = pi;
+                matchIdx = ti;
+                pi++;
+            } else if (starIdx != -1) {
+                pi = starIdx + 1;
+                matchIdx++;
+                ti = matchIdx;
+            } else {
+                return false;
+            }
+        }
+        while (pi < pattern.length() && pattern.charAt(pi) == '*') {
+            pi++;
+        }
+        return pi == pattern.length();
+    }
+
+    /**
+     * Keeps only digits and '*' wildcard characters. Returns empty string if no digits exist.
+     */
+    public static String patternSanitize(String input) {
+        if (input == null) return "";
+        StringBuilder sb = new StringBuilder();
+        boolean hasDigit = false;
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (c >= '0' && c <= '9') {
+                sb.append(c);
+                hasDigit = true;
+            } else if (c == '*') {
+                if (sb.length() == 0 || sb.charAt(sb.length() - 1) != '*') {
+                    sb.append('*');
+                }
+            }
+        }
+        return hasDigit ? sb.toString() : "";
+    }
+
+    public static String normalizeForDisplay(String rawNumber) {
+        String digits = digitsOnly(rawNumber);
+        if (digits.isEmpty()) return "";
+        return toNationalBrDigits(digits);
+    }
+
+    /**
+     * Semantic version comparison (e.g. "v1.10" > "v1.9", "1.6" > "1.5.1").
+     * Returns > 0 if v1 > v2, < 0 if v1 < v2, 0 if equal.
+     */
+    public static int compareVersions(String v1, String v2) {
+        int[] p1 = parseVersionParts(v1);
+        int[] p2 = parseVersionParts(v2);
+        int len = Math.max(p1.length, p2.length);
+        for (int i = 0; i < len; i++) {
+            int a = i < p1.length ? p1[i] : 0;
+            int b = i < p2.length ? p2[i] : 0;
+            if (a != b) return Integer.compare(a, b);
+        }
+        return 0;
+    }
+
+    private static int[] parseVersionParts(String v) {
+        if (v == null) return new int[]{0};
+        String s = v.trim();
+        if (s.startsWith("v") || s.startsWith("V")) {
+            s = s.substring(1);
+        }
+        int dash = s.indexOf('-');
+        if (dash >= 0) s = s.substring(0, dash);
+        String[] parts = s.split("\\.");
+        int[] out = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            try {
+                out[i] = Integer.parseInt(parts[i].replaceAll("[^0-9]", ""));
+            } catch (Exception e) {
+                out[i] = 0;
+            }
+        }
+        return out;
+    }
+
     public static String digitsOnly(String input) {
         if (input == null) return "";
         StringBuilder sb = new StringBuilder();
@@ -279,6 +413,13 @@ public class SpamRulesEngine {
     private static boolean matchesList(String rawDigits, String national, List<String> entries) {
         for (String entry : entries) {
             if (entry == null || entry.isEmpty()) continue;
+            if (entry.indexOf('*') >= 0) {
+                String pat = patternSanitize(entry);
+                if (!pat.isEmpty() && (matchesWildcard(rawDigits, pat) || matchesWildcard(national, pat))) {
+                    return true;
+                }
+                continue;
+            }
             String entryDigits = digitsOnly(entry);
             if (entryDigits.isEmpty()) continue;
             String entryNational = toNationalBrDigits(entryDigits);

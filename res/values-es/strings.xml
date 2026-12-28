@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Escudo Spam</string>
-    <string name="app_subtitle">Bloqueador sin conexión • 0 permisos</string>
+    <string name="app_subtitle">Bloqueo sin conexión • Comprobación GitHub</string>
 
     <string name="tab_shield">Bloqueo</string>
     <string name="tab_rules">Reglas</string>
@@ -15,7 +15,7 @@
     <string name="role_button_active">Bloqueador Predeterminado Activo</string>
     <string name="role_button_paused">Bloqueador Predeterminado (Pausado)</string>
     <string name="role_button_inactive">Activar como Bloqueador Predeterminado</string>
-    <string name="privacy_note">Privacidad: 100% sin conexión, 0 permisos, sin acceso a contactos y sin copias de seguridad.</string>
+    <string name="privacy_note">Privacidad: el bloqueo es 100% sin conexión, sin acceso a contactos ni copias de seguridad. Los permisos de red e instalación se usan solo para actualizaciones oficiales de GitHub.</string>
     <string name="oem_hint_samsung">Consejo (Samsung): el bloqueo nativo de Teléfono / Smart Call se ejecuta antes que Escudo Spam, por lo que esas llamadas no aparecerán en este contador.</string>
     <string name="oem_hint_generic">Consejo: la lista nativa de la app Teléfono se ejecuta antes que Escudo Spam, y las versiones actuales de Android no envían contactos guardados a bloqueadores de terceros.</string>
     <string name="btn_battery_settings">Ajustes de Batería</string>
@@ -133,7 +133,7 @@
 
     <string name="cfg_section_about">Acerca de</string>
     <string name="cfg_about_version">Versión: %1$s</string>
-    <string name="cfg_about_license">Licencia: MIT (Código abierto) • 0 permisos • 100% sin conexión</string>
+    <string name="cfg_about_license">Licencia: MIT (Código abierto) • 2 permisos (solo updates GitHub) • Bloqueo sin conexión</string>
     <string name="cfg_about_ai">Transparencia: creado con ayuda de IA para resolver el spam telefónico manteniendo el código pequeño y auditable.</string>
     <string name="cfg_about_obtainium">Actualizaciones: sigue el repositorio en Obtainium para recibir avisos sin añadir permiso de internet.</string>
     <string name="cfg_btn_github">Abrir repositorio en GitHub</string>
@@ -150,4 +150,68 @@
     <string name="reason_repeat_caller_allowed">Permitido: llamada repetida en 3 min</string>
     <string name="reason_non_contact_blocked">Número desconocido (fuera de contactos)</string>
     <string name="reason_none">Ninguna regla de bloqueo activada</string>
+
+    <!-- v1.6: Status pill, Pause, Charts, Wildcards, Action mode, Search, Updates -->
+    <string name="status_pill_active">Activo</string>
+    <string name="status_pill_paused">Pausado</string>
+    <string name="status_pill_off">Apagado</string>
+
+    <string name="pause_section_label">Pausa temporal (entregas, citas, llamadas esperadas):</string>
+    <string name="btn_pause_30m">Pausar 30 min</string>
+    <string name="btn_pause_1h">Pausar 1 hora</string>
+    <string name="btn_resume_now">Reanudar protección</string>
+    <string name="pause_active_msg">Protección pausada hasta las %1$s</string>
+    <string name="toast_paused_until">Protección pausada hasta las %1$s</string>
+    <string name="toast_resumed">¡Protección reanudada!</string>
+
+    <string name="chart_7days_title">Actividad de los últimos 7 días</string>
+    <string name="chart_reasons_title">Principales motivos de bloqueo</string>
+    <string name="chart_no_data">Aún no hay llamadas bloqueadas.</string>
+
+    <string name="rule_silence_only_title">Solo silenciar (no rechazar al instante)</string>
+    <string name="rule_silence_only_desc">Deja sonar en silencio en vez de colgar de inmediato (algunos robots insisten menos)</string>
+    <string name="rule_wildcard_hint">Acepta comodín * (ej.: 11999* o *4004*)</string>
+    <string name="rule_schedule_days_label">Días activos:</string>
+    <string name="day_sun">D</string>
+    <string name="day_mon">L</string>
+    <string name="day_tue">M</string>
+    <string name="day_wed">X</string>
+    <string name="day_thu">J</string>
+    <string name="day_fri">V</string>
+    <string name="day_sat">S</string>
+
+    <string name="tester_normalized">Analizado como: %1$s</string>
+    <string name="search_hint">Buscar número o motivo…</string>
+    <string name="btn_copy">Copiar</string>
+    <string name="btn_block">Bloquear</string>
+    <string name="toast_copied">Copiado: %1$s</string>
+    <string name="toast_added_blacklist">Añadido a Lista Negra: %1$s</string>
+    <string name="toast_invalid_pattern">Escribe dígitos (comodín * opcional)</string>
+
+    <string name="update_banner_title">Nueva versión disponible: %1$s</string>
+    <string name="update_banner_desc">Hay una versión más reciente de Escudo Spam lista en GitHub.</string>
+    <string name="btn_update_download">Actualizar</string>
+    <string name="btn_update_notes">Ver novedades</string>
+    <string name="btn_update_ignore">Ignorar</string>
+    <string name="cfg_auto_update_title">Buscar actualizaciones en GitHub automáticamente</string>
+    <string name="cfg_auto_update_desc">Comprueba máximo 1 vez cada 24h con ETag (sin enviar datos)</string>
+    <string name="cfg_btn_check_update">Buscar actualizaciones ahora</string>
+    <string name="cfg_update_url_note">URL consultada: api.github.com/repos/RixusDev/escudo-spam/releases/latest</string>
+    <string name="toast_checking_update">Consultando GitHub…</string>
+    <string name="toast_up_to_date">¡Ya tienes la última versión (%1$s)!</string>
+    <string name="toast_update_found">¡Actualización %1$s disponible!</string>
+    <string name="toast_update_error">No se pudo comprobar (sin conexión o límite de API)</string>
+    <string name="toast_updated_welcome">¡Actualizado a Escudo Spam v%1$s!</string>
+    <string name="reason_paused">Permitido: protección pausada temporalmente</string>
+    <string name="btn_update_browser">Descargar en navegador</string>
+    <string name="update_downloading">Descargando actualización…</string>
+    <string name="update_downloading_pct">Descargando actualización… %1$d%%</string>
+    <string name="update_verifying">Verificando integridad SHA-256…</string>
+    <string name="update_hash_mismatch">Error de seguridad: el hash SHA-256 del APK no coincide. Instalación cancelada.</string>
+    <string name="update_download_error">No se pudo descargar la actualización. Prueba a descargar desde el navegador.</string>
+    <string name="update_perm_title">Permitir actualizaciones en la app</string>
+    <string name="update_perm_msg">Para instalar actualizaciones dentro de Escudo Spam, activa "Permitir desde esta fuente" en la siguiente pantalla, vuelve y pulsa Actualizar otra vez.</string>
+    <string name="update_perm_open">Abrir ajustes</string>
+    <string name="update_install_launched">Instalador abierto. Al terminar, cierra y vuelve a abrir Escudo Spam para aplicar la nueva versión.</string>
+    <string name="chart_day_toast">%1$s: %2$d bloqueadas</string>
 </resources>

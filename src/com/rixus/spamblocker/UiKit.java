@@ -15,6 +15,9 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.List;
 
 /**
  * Lightweight native Android UI kit (zero external dependencies) with Dark/Light/System
@@ -341,6 +344,226 @@ public class UiKit {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(ctx, bottomDp);
         return lp;
+    }
+
+    /**
+     * Compact 7-day vertical bar chart built with pure native Views.
+     */
+    public static LinearLayout createWeeklyBarChart(Context ctx, List<SpamPrefs.DayCount> days) {
+        LinearLayout chart = new LinearLayout(ctx);
+        chart.setOrientation(LinearLayout.HORIZONTAL);
+        chart.setGravity(Gravity.BOTTOM);
+        chart.setPadding(dp(ctx, 8), dp(ctx, 10), dp(ctx, 8), dp(ctx, 8));
+        chart.setBackground(roundedBg(ctx, COLOR_INPUT, COLOR_BORDER, 10));
+
+        int max = 1;
+        for (SpamPrefs.DayCount d : days) {
+            if (d.count > max) max = d.count;
+        }
+
+        int maxBarPx = dp(ctx, 56);
+        int minBarPx = dp(ctx, 5);
+        int lastIdx = days.size() - 1;
+
+        for (int i = 0; i < days.size(); i++) {
+            SpamPrefs.DayCount d = days.get(i);
+            LinearLayout col = new LinearLayout(ctx);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+
+            TextView valText = new TextView(ctx);
+            valText.setText(String.valueOf(d.count));
+            valText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            valText.setTextColor(d.count > 0 ? COLOR_TEXT : COLOR_MUTED);
+            valText.setTypeface(d.count > 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            valText.setGravity(Gravity.CENTER);
+            col.addView(valText);
+
+            int barH = d.count == 0 ? minBarPx : Math.max(dp(ctx, 10), (d.count * maxBarPx) / max);
+            View bar = new View(ctx);
+            int barColor = d.count == 0
+                    ? COLOR_BORDER
+                    : (i == lastIdx ? COLOR_ACCENT : Color.parseColor("#38BDF8"));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(barColor);
+            bg.setCornerRadius(dp(ctx, 5));
+            bar.setBackground(bg);
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(dp(ctx, 18), barH);
+            barLp.topMargin = dp(ctx, 4);
+            barLp.bottomMargin = dp(ctx, 5);
+            col.addView(bar, barLp);
+
+            TextView dayText = new TextView(ctx);
+            dayText.setText(d.label);
+            dayText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            dayText.setTextColor(i == lastIdx ? COLOR_TEXT : COLOR_MUTED);
+            dayText.setTypeface(i == lastIdx ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            dayText.setGravity(Gravity.CENTER);
+            col.addView(dayText);
+
+            final String dLabel = d.label;
+            final int dCount = d.count;
+            col.setOnClickListener(v -> Toast.makeText(
+                    ctx, ctx.getString(R.string.chart_day_toast, dLabel, dCount), Toast.LENGTH_SHORT).show());
+
+            chart.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        return chart;
+    }
+
+    /**
+     * Horizontal percentage bars for top block reasons.
+     */
+    public static LinearLayout createReasonBars(Context ctx, List<SpamPrefs.ReasonStat> stats, String emptyText) {
+        LinearLayout wrap = new LinearLayout(ctx);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        if (stats == null || stats.isEmpty()) {
+            wrap.addView(createBodyText(ctx, emptyText));
+            return wrap;
+        }
+        int total = 0;
+        for (SpamPrefs.ReasonStat s : stats) total += s.count;
+        if (total <= 0) total = 1;
+
+        int[] palette = {
+                COLOR_ACCENT,
+                Color.parseColor("#38BDF8"),
+                Color.parseColor("#F59E0B"),
+                COLOR_RED
+        };
+
+        for (int i = 0; i < stats.size(); i++) {
+            SpamPrefs.ReasonStat s = stats.get(i);
+            int pct = Math.max(1, (s.count * 100) / total);
+
+            LinearLayout header = new LinearLayout(ctx);
+            header.setOrientation(LinearLayout.HORIZONTAL);
+            TextView lbl = new TextView(ctx);
+            lbl.setText(s.reason);
+            lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            lbl.setTextColor(COLOR_TEXT);
+            header.addView(lbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView meta = new TextView(ctx);
+            meta.setText(s.count + " (" + pct + "%)");
+            meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            meta.setTextColor(COLOR_MUTED);
+            meta.setTypeface(Typeface.DEFAULT_BOLD);
+            header.addView(meta);
+            wrap.addView(header, marginTop(ctx, i == 0 ? 0 : 8));
+
+            LinearLayout track = new LinearLayout(ctx);
+            track.setOrientation(LinearLayout.HORIZONTAL);
+            GradientDrawable trackBg = new GradientDrawable();
+            trackBg.setColor(COLOR_INPUT);
+            trackBg.setCornerRadius(dp(ctx, 4));
+            track.setBackground(trackBg);
+
+            View fill = new View(ctx);
+            GradientDrawable fillBg = new GradientDrawable();
+            fillBg.setColor(palette[i % palette.length]);
+            fillBg.setCornerRadius(dp(ctx, 4));
+            fill.setBackground(fillBg);
+            track.addView(fill, new LinearLayout.LayoutParams(0, dp(ctx, 7), pct));
+
+            int rem = Math.max(0, 100 - pct);
+            if (rem > 0) {
+                track.addView(new View(ctx), new LinearLayout.LayoutParams(0, dp(ctx, 7), rem));
+            }
+            wrap.addView(track, marginTop(ctx, 4));
+        }
+        return wrap;
+    }
+
+    /**
+     * Visual 24-hour timeline bar highlighting the active work-hours exception window.
+     */
+    public static LinearLayout createScheduleTimeline(Context ctx, String startStr, String endStr) {
+        LinearLayout wrap = new LinearLayout(ctx);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+
+        int startMin = SpamRulesEngine.parseMinutesOfDay(startStr);
+        int endMin = SpamRulesEngine.parseMinutesOfDay(endStr);
+        if (startMin < 0 || endMin < 0 || startMin == endMin) {
+            return wrap;
+        }
+
+        LinearLayout bar = new LinearLayout(ctx);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(COLOR_INPUT);
+        bg.setCornerRadius(dp(ctx, 4));
+        bg.setStroke(dp(ctx, 1), COLOR_BORDER);
+        bar.setBackground(bg);
+
+        int total = 24 * 60;
+        if (startMin < endMin) {
+            addTimelineSegment(ctx, bar, startMin, Color.TRANSPARENT);
+            addTimelineSegment(ctx, bar, endMin - startMin, COLOR_ACCENT);
+            addTimelineSegment(ctx, bar, total - endMin, Color.TRANSPARENT);
+        } else {
+            addTimelineSegment(ctx, bar, endMin, COLOR_ACCENT);
+            addTimelineSegment(ctx, bar, startMin - endMin, Color.TRANSPARENT);
+            addTimelineSegment(ctx, bar, total - startMin, COLOR_ACCENT);
+        }
+        wrap.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 10)));
+
+        LinearLayout labels = new LinearLayout(ctx);
+        labels.setOrientation(LinearLayout.HORIZONTAL);
+        String[] ticks = {"00h", "06h", "12h", "18h", "24h"};
+        for (int i = 0; i < ticks.length; i++) {
+            TextView tv = new TextView(ctx);
+            tv.setText(ticks[i]);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            tv.setTextColor(COLOR_MUTED);
+            tv.setGravity(i == 0 ? Gravity.START : (i == ticks.length - 1 ? Gravity.END : Gravity.CENTER));
+            labels.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        wrap.addView(labels, marginTop(ctx, 3));
+        return wrap;
+    }
+
+    private static void addTimelineSegment(Context ctx, LinearLayout bar, int weight, int color) {
+        if (weight <= 0) return;
+        View seg = new View(ctx);
+        if (color != Color.TRANSPARENT) {
+            GradientDrawable gd = new GradientDrawable();
+            gd.setColor(color);
+            gd.setCornerRadius(dp(ctx, 3));
+            seg.setBackground(gd);
+        }
+        bar.addView(seg, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight));
+    }
+
+    public static LinearLayout createStatusPill(Context ctx) {
+        LinearLayout pill = new LinearLayout(ctx);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(dp(ctx, 10), dp(ctx, 5), dp(ctx, 10), dp(ctx, 5));
+
+        View dot = new View(ctx);
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(ctx, 8), dp(ctx, 8));
+        dotLp.rightMargin = dp(ctx, 6);
+        pill.addView(dot, dotLp);
+
+        TextView label = new TextView(ctx);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        pill.addView(label);
+        return pill;
+    }
+
+    public static void updateStatusPill(Context ctx, LinearLayout pill, String text,
+                                        int dotColor, int bgColor, int borderColor, int textColor) {
+        if (pill == null || pill.getChildCount() < 2) return;
+        pill.setBackground(roundedBg(ctx, bgColor, borderColor, 16));
+        GradientDrawable dotBg = new GradientDrawable();
+        dotBg.setShape(GradientDrawable.OVAL);
+        dotBg.setColor(dotColor);
+        pill.getChildAt(0).setBackground(dotBg);
+        TextView lbl = (TextView) pill.getChildAt(1);
+        lbl.setText(text);
+        lbl.setTextColor(textColor);
     }
 
     /**

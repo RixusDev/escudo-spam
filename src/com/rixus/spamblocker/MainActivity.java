@@ -3,6 +3,8 @@ package com.rixus.spamblocker;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.role.RoleManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -12,13 +14,16 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.telecom.TelecomManager;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -29,6 +34,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -49,14 +55,16 @@ public class MainActivity extends Activity {
     private static final String URL_OBTAINIUM = "https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/RixusDev/escudo-spam";
 
     private static final String[][] RECOMMENDED_PREFIXES = {
-            {"0303", "0303 (Telemarketing)"},
+            {"0303", "0303 (BR)"},
             {"0300", "0300"},
             {"4004", "4004"},
             {"4003", "4003"},
             {"3003", "3003"},
             {"0800", "0800"},
             {"1800", "1800 (US)"},
-            {"44", "+44 (UK)"}
+            {"44", "+44 (UK)"},
+            {"900", "900 (ES)"},
+            {"800", "800 (MX)"}
     };
 
     private static final String[][] RECOMMENDED_DDDS = {
@@ -78,15 +86,26 @@ public class MainActivity extends Activity {
     private boolean showingFullHistory = false;
 
     private ScrollView contentScroll;
-    private TextView[] tabButtons = new TextView[4];
+    private LinearLayout[] tabButtons = new LinearLayout[4];
+    private ImageView[] tabIcons = new ImageView[4];
+    private TextView[] tabLabelsViews = new TextView[4];
+    private LinearLayout headerStatusPill;
+
+    // Update banner views
+    private LinearLayout updateBannerCard;
+    private TextView updateBannerTitle;
+    private UpdateChecker.UpdateResult latestUpdateResult;
 
     // Shield tab views
     private LinearLayout shieldView;
     private TextView roleStatusText;
     private Button roleButton;
+    private LinearLayout pauseActionContainer;
     private TextView todayCountText;
     private TextView weekCountText;
     private TextView totalCountText;
+    private LinearLayout weeklyChartContainer;
+    private LinearLayout reasonBarsContainer;
     private TextView lastScreenedText;
     private LinearLayout historyPreviewContainer;
     private Button viewAllHistoryButton;
@@ -94,31 +113,40 @@ public class MainActivity extends Activity {
     // Rules tab views
     private LinearLayout rulesView;
     private UiKit.ChipFlowLayout recPrefixesFlow;
+    private TextView activePrefixesLabel;
     private UiKit.ChipFlowLayout activePrefixesFlow;
     private EditText customPrefixInput;
     private UiKit.ChipFlowLayout recDddsFlow;
     private UiKit.ChipFlowLayout activeDddsFlow;
     private EditText customDddInput;
 
-    // Lists + Simulator tab views
+    // Lists + Simulator views
     private LinearLayout listsView;
+    private EditText listsSearchInput;
+    private TextView blacklistTitleView;
     private EditText blacklistInput;
     private UiKit.ChipFlowLayout blacklistFlow;
+    private TextView whitelistTitleView;
     private EditText whitelistInput;
     private UiKit.ChipFlowLayout whitelistFlow;
+    private TextView blockedListTitleView;
     private LinearLayout listsBlockedContainer;
     private EditText testInput;
     private TextView testResultText;
+    private TextView testNormalizedText;
 
     // Config tab views
     private LinearLayout configView;
     private EditText scheduleStartInput;
     private EditText scheduleEndInput;
+    private UiKit.ChipFlowLayout scheduleDaysFlow;
+    private LinearLayout scheduleTimelineContainer;
     private UiKit.ChipFlowLayout themeFlow;
     private UiKit.ChipFlowLayout langFlow;
 
     // Full history overlay view
     private LinearLayout fullHistoryView;
+    private EditText historySearchInput;
     private LinearLayout fullHistoryContainer;
 
     @Override
@@ -145,24 +173,33 @@ public class MainActivity extends Activity {
         outerRoot.setOrientation(LinearLayout.VERTICAL);
         outerRoot.setBackgroundColor(UiKit.COLOR_BG);
 
-        // Top Header
+        // Top Header (Title + Subtitle on left, Status Pill on right)
         LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.VERTICAL);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
         header.setBackgroundColor(UiKit.COLOR_SURFACE);
         header.setPadding(UiKit.dp(this, 18), UiKit.dp(this, 14), UiKit.dp(this, 18), UiKit.dp(this, 12));
+
+        LinearLayout headerLeft = new LinearLayout(this);
+        headerLeft.setOrientation(LinearLayout.VERTICAL);
 
         TextView title = new TextView(this);
         title.setText(getString(R.string.app_name));
         title.setTextColor(UiKit.COLOR_TEXT);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        header.addView(title);
+        headerLeft.addView(title);
 
         TextView subtitle = new TextView(this);
         subtitle.setText(getString(R.string.app_subtitle));
         subtitle.setTextColor(UiKit.COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        header.addView(subtitle);
+        headerLeft.addView(subtitle);
+
+        header.addView(headerLeft, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        headerStatusPill = UiKit.createStatusPill(this);
+        header.addView(headerStatusPill);
 
         outerRoot.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -216,13 +253,32 @@ public class MainActivity extends Activity {
                 getString(R.string.tab_lists),
                 getString(R.string.tab_config)
         };
+        int[] tabIconRes = {
+                R.drawable.ic_tab_shield,
+                R.drawable.ic_tab_rules,
+                R.drawable.ic_tab_lists,
+                R.drawable.ic_tab_config
+        };
         for (int i = 0; i < 4; i++) {
             final int tabIdx = i;
-            TextView tab = new TextView(this);
-            tab.setText(tabLabels[i]);
+            LinearLayout tab = new LinearLayout(this);
+            tab.setOrientation(LinearLayout.VERTICAL);
             tab.setGravity(Gravity.CENTER);
-            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            tab.setPadding(UiKit.dp(this, 6), UiKit.dp(this, 10), UiKit.dp(this, 6), UiKit.dp(this, 10));
+            tab.setPadding(UiKit.dp(this, 4), UiKit.dp(this, 7), UiKit.dp(this, 4), UiKit.dp(this, 7));
+
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(tabIconRes[i]);
+            tab.addView(icon, new LinearLayout.LayoutParams(UiKit.dp(this, 20), UiKit.dp(this, 20)));
+
+            TextView lbl = new TextView(this);
+            lbl.setText(tabLabels[i]);
+            lbl.setGravity(Gravity.CENTER);
+            lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lblLp.topMargin = UiKit.dp(this, 3);
+            tab.addView(lbl, lblLp);
+
             tab.setOnClickListener(v -> {
                 showingFullHistory = false;
                 selectTab(tabIdx);
@@ -232,6 +288,8 @@ public class MainActivity extends Activity {
             lp.rightMargin = UiKit.dp(this, 3);
             bottomNav.addView(tab, lp);
             tabButtons[i] = tab;
+            tabIcons[i] = icon;
+            tabLabelsViews[i] = lbl;
         }
         outerRoot.addView(bottomNav, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -241,12 +299,21 @@ public class MainActivity extends Activity {
             int top = insets.getSystemWindowInsetTop();
             int bottom = insets.getSystemWindowInsetBottom();
             header.setPadding(UiKit.dp(this, 18), top + UiKit.dp(this, 12), UiKit.dp(this, 18), UiKit.dp(this, 12));
-            bottomNav.setPadding(UiKit.dp(this, 8), UiKit.dp(this, 8), UiKit.dp(this, 8), bottom + UiKit.dp(this, 10));
+            bottomNav.setPadding(UiKit.dp(this, 8), UiKit.dp(this, 6), UiKit.dp(this, 8), bottom + UiKit.dp(this, 8));
             return insets;
         });
 
         setContentView(outerRoot);
         selectTab(activeTab);
+
+        // Clean any leftover update APK from previous updates
+        UpdateChecker.cleanupStaleUpdateApk(this);
+
+        // Post-update welcome toast if versionCode increased
+        checkPostUpdateNotice();
+
+        // Optional background GitHub update check (24h + ETag)
+        UpdateChecker.checkAsync(this, getAppVersionName(), false, result -> handleUpdateResult(result, false));
     }
 
     @Override
@@ -283,8 +350,10 @@ public class MainActivity extends Activity {
         int selectedText = UiKit.isDarkTheme ? Color.WHITE : Color.parseColor("#1D4ED8");
         for (int i = 0; i < 4; i++) {
             boolean selected = !showingFullHistory && i == tabIdx;
-            tabButtons[i].setTextColor(selected ? selectedText : UiKit.COLOR_MUTED);
-            tabButtons[i].setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            int fg = selected ? selectedText : UiKit.COLOR_MUTED;
+            tabIcons[i].setColorFilter(fg);
+            tabLabelsViews[i].setTextColor(fg);
+            tabLabelsViews[i].setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             tabButtons[i].setBackground(selected
                     ? UiKit.roundedBg(this, UiKit.COLOR_ACCENT_SOFT, UiKit.COLOR_ACCENT, 10)
                     : null);
@@ -295,11 +364,13 @@ public class MainActivity extends Activity {
 
     private void refreshAll() {
         refreshStatus();
+        refreshPauseSection();
         refreshStats();
         refreshHistoryPreview();
         refreshPrefixChips();
         refreshDddChips();
         refreshListChips();
+        refreshScheduleControls();
         refreshAppearanceChips();
         if (showingFullHistory) {
             refreshFullHistory();
@@ -312,6 +383,62 @@ public class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
 
+        // GitHub Update Banner (hidden unless a newer release exists & is not ignored)
+        updateBannerCard = new LinearLayout(this);
+        updateBannerCard.setOrientation(LinearLayout.VERTICAL);
+        updateBannerCard.setPadding(UiKit.dp(this, 14), UiKit.dp(this, 12), UiKit.dp(this, 14), UiKit.dp(this, 12));
+        updateBannerCard.setBackground(UiKit.roundedBg(this, UiKit.COLOR_ACCENT_SOFT, UiKit.COLOR_ACCENT, 14));
+        updateBannerCard.setVisibility(View.GONE);
+
+        updateBannerTitle = new TextView(this);
+        updateBannerTitle.setTextColor(UiKit.isDarkTheme ? Color.WHITE : Color.parseColor("#1E3A8A"));
+        updateBannerTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        updateBannerTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        updateBannerCard.addView(updateBannerTitle);
+
+        TextView updDesc = UiKit.createBodyText(this, getString(R.string.update_banner_desc));
+        updDesc.setPadding(0, UiKit.dp(this, 3), 0, UiKit.dp(this, 8));
+        updateBannerCard.addView(updDesc);
+
+        LinearLayout updBtnRow = new LinearLayout(this);
+        updBtnRow.setOrientation(LinearLayout.HORIZONTAL);
+        Button updGoBtn = UiKit.createSmallButton(this, getString(R.string.btn_update_download), UiKit.COLOR_ACCENT);
+        updGoBtn.setOnClickListener(v -> startInAppUpdate());
+        LinearLayout.LayoutParams u1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        u1.rightMargin = UiKit.dp(this, 6);
+        updBtnRow.addView(updGoBtn, u1);
+
+        Button updNotesBtn = UiKit.createSmallButton(this, getString(R.string.btn_update_notes), UiKit.COLOR_BTN_SECONDARY);
+        updNotesBtn.setTextColor(UiKit.COLOR_BTN_SECONDARY_TEXT);
+        updNotesBtn.setOnClickListener(v -> {
+            if (latestUpdateResult != null) {
+                new AlertDialog.Builder(this)
+                        .setTitle(getString(R.string.update_banner_title, latestUpdateResult.latestTag))
+                        .setMessage(latestUpdateResult.releaseNotes.isEmpty()
+                                ? getString(R.string.update_banner_desc)
+                                : latestUpdateResult.releaseNotes)
+                        .setPositiveButton(getString(R.string.btn_update_download), (d, w) -> startInAppUpdate())
+                        .setNeutralButton(getString(R.string.btn_update_browser), (d, w) -> openUrl(latestUpdateResult.downloadUrl))
+                        .setNegativeButton(getString(R.string.cfg_cancel), null)
+                        .show();
+            }
+        });
+        LinearLayout.LayoutParams u2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        u2.rightMargin = UiKit.dp(this, 6);
+        updBtnRow.addView(updNotesBtn, u2);
+
+        Button updIgnoreBtn = UiKit.createSmallButton(this, getString(R.string.btn_update_ignore), UiKit.COLOR_BORDER);
+        updIgnoreBtn.setOnClickListener(v -> {
+            if (latestUpdateResult != null) {
+                prefs.setIgnoredUpdateTag(latestUpdateResult.latestTag);
+            }
+            updateBannerCard.setVisibility(View.GONE);
+        });
+        updBtnRow.addView(updIgnoreBtn);
+
+        updateBannerCard.addView(updBtnRow);
+        col.addView(updateBannerCard, UiKit.marginBottom(this, 14));
+
         LinearLayout statusCard = UiKit.createCard(this);
         statusCard.addView(UiKit.createSectionTitle(this, getString(R.string.section_status)));
 
@@ -319,8 +446,17 @@ public class MainActivity extends Activity {
                 getString(R.string.rule_master_desc), prefs.isEnabled(),
                 checked -> {
                     prefs.setEnabled(checked);
+                    if (!checked) prefs.clearPause();
                     refreshStatus();
+                    refreshPauseSection();
                 });
+
+        UiKit.addDivider(this, statusCard);
+
+        // Temporary Pause section (30 min / 1h / Resume)
+        pauseActionContainer = new LinearLayout(this);
+        pauseActionContainer.setOrientation(LinearLayout.VERTICAL);
+        statusCard.addView(pauseActionContainer, UiKit.marginBottom(this, 8));
 
         UiKit.addDivider(this, statusCard);
 
@@ -364,6 +500,16 @@ public class MainActivity extends Activity {
         totalCountText = addStatBox(countersRow, getString(R.string.stats_total), UiKit.COLOR_TEXT, false);
 
         statsCard.addView(countersRow);
+
+        statsCard.addView(UiKit.createLabel(this, getString(R.string.chart_7days_title)), UiKit.marginTop(this, 12));
+        weeklyChartContainer = new LinearLayout(this);
+        weeklyChartContainer.setOrientation(LinearLayout.VERTICAL);
+        statsCard.addView(weeklyChartContainer, UiKit.marginTop(this, 6));
+
+        statsCard.addView(UiKit.createLabel(this, getString(R.string.chart_reasons_title)), UiKit.marginTop(this, 12));
+        reasonBarsContainer = new LinearLayout(this);
+        reasonBarsContainer.setOrientation(LinearLayout.VERTICAL);
+        statsCard.addView(reasonBarsContainer, UiKit.marginTop(this, 6));
 
         lastScreenedText = UiKit.createBodyText(this, "");
         lastScreenedText.setPadding(0, UiKit.dp(this, 10), 0, 0);
@@ -433,8 +579,8 @@ public class MainActivity extends Activity {
         recPrefixesFlow = new UiKit.ChipFlowLayout(this);
         prefixCard.addView(recPrefixesFlow, UiKit.marginTop(this, 6));
 
-        prefixCard.addView(UiKit.createLabel(this, getString(R.string.rule_prefixes_active)),
-                UiKit.marginTop(this, 12));
+        activePrefixesLabel = UiKit.createLabel(this, getString(R.string.rule_prefixes_active));
+        prefixCard.addView(activePrefixesLabel, UiKit.marginTop(this, 12));
         activePrefixesFlow = new UiKit.ChipFlowLayout(this);
         prefixCard.addView(activePrefixesFlow, UiKit.marginTop(this, 6));
 
@@ -442,17 +588,17 @@ public class MainActivity extends Activity {
         addPrefixRow.setOrientation(LinearLayout.HORIZONTAL);
         addPrefixRow.setGravity(Gravity.CENTER_VERTICAL);
 
-        customPrefixInput = UiKit.createInput(this, getString(R.string.rule_prefixes_hint));
-        customPrefixInput.setInputType(InputType.TYPE_CLASS_PHONE);
+        customPrefixInput = UiKit.createInput(this, getString(R.string.rule_wildcard_hint));
+        customPrefixInput.setInputType(InputType.TYPE_CLASS_TEXT);
         LinearLayout.LayoutParams inpLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         inpLp.rightMargin = UiKit.dp(this, 8);
         addPrefixRow.addView(customPrefixInput, inpLp);
 
         Button addPrefixBtn = UiKit.createSmallButton(this, getString(R.string.btn_add), UiKit.COLOR_ACCENT);
         addPrefixBtn.setOnClickListener(v -> {
-            String val = SpamPrefs.digitsOnly(customPrefixInput.getText().toString());
+            String val = SpamPrefs.patternSanitize(customPrefixInput.getText().toString());
             if (val.isEmpty()) {
-                Toast.makeText(this, getString(R.string.toast_invalid_number), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.toast_invalid_pattern), Toast.LENGTH_SHORT).show();
                 return;
             }
             prefs.addPrefix(val);
@@ -519,6 +665,12 @@ public class MainActivity extends Activity {
                 getString(R.string.rule_skip_log_desc), prefs.isSkipCallLog(),
                 checked -> prefs.setSkipCallLog(checked));
 
+        UiKit.addDivider(this, notifCard);
+
+        UiKit.addSwitchRow(this, notifCard, getString(R.string.rule_silence_only_title),
+                getString(R.string.rule_silence_only_desc), prefs.isSilenceOnly(),
+                checked -> prefs.setSilenceOnly(checked));
+
         col.addView(notifCard, UiKit.marginBottom(this, 14));
 
         // Rule Simulator Card
@@ -540,6 +692,10 @@ public class MainActivity extends Activity {
         testResultText.setPadding(UiKit.dp(this, 14), UiKit.dp(this, 12), UiKit.dp(this, 14), UiKit.dp(this, 12));
         testResultText.setVisibility(View.GONE);
         testCard.addView(testResultText, UiKit.marginTop(this, 12));
+
+        testNormalizedText = UiKit.createBodyText(this, "");
+        testNormalizedText.setVisibility(View.GONE);
+        testCard.addView(testNormalizedText, UiKit.marginTop(this, 6));
 
         testCard.addView(UiKit.createLabel(this, getString(R.string.tester_quick_label)),
                 UiKit.marginTop(this, 14));
@@ -583,25 +739,38 @@ public class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
 
+        // Quick Search across Lists & Blocked Numbers
+        listsSearchInput = UiKit.createInput(this, getString(R.string.search_hint));
+        listsSearchInput.setInputType(InputType.TYPE_CLASS_TEXT);
+        listsSearchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                refreshListChips();
+            }
+        });
+        col.addView(listsSearchInput, UiKit.marginBottom(this, 12));
+
         // Blacklist Card
         LinearLayout blackCard = UiKit.createCard(this);
-        blackCard.addView(UiKit.createSectionTitle(this, getString(R.string.blacklist_title)));
+        blacklistTitleView = UiKit.createSectionTitle(this, getString(R.string.blacklist_title));
+        blackCard.addView(blacklistTitleView);
 
         LinearLayout addBlRow = new LinearLayout(this);
         addBlRow.setOrientation(LinearLayout.HORIZONTAL);
         addBlRow.setGravity(Gravity.CENTER_VERTICAL);
 
-        blacklistInput = UiKit.createInput(this, getString(R.string.blacklist_hint));
-        blacklistInput.setInputType(InputType.TYPE_CLASS_PHONE);
+        blacklistInput = UiKit.createInput(this, getString(R.string.rule_wildcard_hint));
+        blacklistInput.setInputType(InputType.TYPE_CLASS_TEXT);
         LinearLayout.LayoutParams blLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         blLp.rightMargin = UiKit.dp(this, 8);
         addBlRow.addView(blacklistInput, blLp);
 
         Button addBlBtn = UiKit.createSmallButton(this, getString(R.string.btn_add), UiKit.COLOR_RED);
         addBlBtn.setOnClickListener(v -> {
-            String val = SpamPrefs.digitsOnly(blacklistInput.getText().toString());
+            String val = SpamPrefs.patternSanitize(blacklistInput.getText().toString());
             if (val.isEmpty()) {
-                Toast.makeText(this, getString(R.string.toast_invalid_number), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.toast_invalid_pattern), Toast.LENGTH_SHORT).show();
                 return;
             }
             prefs.addToBlacklist(val);
@@ -619,7 +788,8 @@ public class MainActivity extends Activity {
 
         // Whitelist Card
         LinearLayout whiteCard = UiKit.createCard(this);
-        whiteCard.addView(UiKit.createSectionTitle(this, getString(R.string.whitelist_title)));
+        whitelistTitleView = UiKit.createSectionTitle(this, getString(R.string.whitelist_title));
+        whiteCard.addView(whitelistTitleView);
 
         LinearLayout addWlRow = new LinearLayout(this);
         addWlRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -657,9 +827,9 @@ public class MainActivity extends Activity {
         blockedHeader.setOrientation(LinearLayout.HORIZONTAL);
         blockedHeader.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView blockedTitle = UiKit.createSectionTitle(this, getString(R.string.blocked_list_title));
-        blockedTitle.setPadding(0, 0, 0, 0);
-        blockedHeader.addView(blockedTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        blockedListTitleView = UiKit.createSectionTitle(this, getString(R.string.blocked_list_title));
+        blockedListTitleView.setPadding(0, 0, 0, 0);
+        blockedHeader.addView(blockedListTitleView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         Button clearBlockedBtn = UiKit.createSmallButton(this, getString(R.string.btn_clear), UiKit.COLOR_RED);
         clearBlockedBtn.setOnClickListener(v -> {
@@ -709,6 +879,13 @@ public class MainActivity extends Activity {
             testResultText.setText(getString(R.string.result_allowed, res.reason));
             testResultText.setBackground(UiKit.roundedBg(this, UiKit.COLOR_GREEN_SOFT, UiKit.COLOR_GREEN, 10));
             testResultText.setTextColor(UiKit.COLOR_GREEN_TEXT);
+        }
+        String norm = SpamRulesEngine.normalizeForDisplay(num);
+        if (!norm.isEmpty()) {
+            testNormalizedText.setText(getString(R.string.tester_normalized, norm));
+            testNormalizedText.setVisibility(View.VISIBLE);
+        } else {
+            testNormalizedText.setVisibility(View.GONE);
         }
     }
 
@@ -774,10 +951,20 @@ public class MainActivity extends Activity {
                 return;
             }
             prefs.setScheduleWindow(start, end);
+            refreshScheduleControls();
             Toast.makeText(this, getString(R.string.toast_schedule_saved, start, end), Toast.LENGTH_SHORT).show();
         });
         schedRow.addView(saveSchedBtn);
         behaviorCard.addView(schedRow, UiKit.marginTop(this, 8));
+
+        behaviorCard.addView(UiKit.createLabel(this, getString(R.string.rule_schedule_days_label)),
+                UiKit.marginTop(this, 10));
+        scheduleDaysFlow = new UiKit.ChipFlowLayout(this);
+        behaviorCard.addView(scheduleDaysFlow, UiKit.marginTop(this, 6));
+
+        scheduleTimelineContainer = new LinearLayout(this);
+        scheduleTimelineContainer.setOrientation(LinearLayout.VERTICAL);
+        behaviorCard.addView(scheduleTimelineContainer, UiKit.marginTop(this, 10));
 
         col.addView(behaviorCard, UiKit.marginBottom(this, 14));
 
@@ -878,15 +1065,11 @@ public class MainActivity extends Activity {
 
         col.addView(appearCard, UiKit.marginBottom(this, 14));
 
-        // 4. About Card
+        // 4. About & GitHub Updates Card
         LinearLayout aboutCard = UiKit.createCard(this);
         aboutCard.addView(UiKit.createSectionTitle(this, getString(R.string.cfg_section_about)));
 
-        String versionName = "1.5";
-        try {
-            versionName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (Exception ignored) {
-        }
+        String versionName = getAppVersionName();
         TextView verText = UiKit.createLabel(this, getString(R.string.cfg_about_version, versionName));
         aboutCard.addView(verText);
 
@@ -898,8 +1081,26 @@ public class MainActivity extends Activity {
         aiText.setPadding(0, UiKit.dp(this, 6), 0, 0);
         aboutCard.addView(aiText);
 
+        UiKit.addDivider(this, aboutCard);
+
+        UiKit.addSwitchRow(this, aboutCard, getString(R.string.cfg_auto_update_title),
+                getString(R.string.cfg_auto_update_desc), prefs.isAutoUpdateCheckEnabled(),
+                checked -> prefs.setAutoUpdateCheckEnabled(checked));
+
+        TextView urlNote = UiKit.createBodyText(this, getString(R.string.cfg_update_url_note));
+        urlNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        urlNote.setPadding(0, UiKit.dp(this, 2), 0, UiKit.dp(this, 6));
+        aboutCard.addView(urlNote);
+
+        Button checkUpdBtn = UiKit.createButton(this, getString(R.string.cfg_btn_check_update), UiKit.COLOR_ACCENT);
+        checkUpdBtn.setOnClickListener(v -> {
+            Toast.makeText(this, getString(R.string.toast_checking_update), Toast.LENGTH_SHORT).show();
+            UpdateChecker.checkAsync(this, getAppVersionName(), true, result -> handleUpdateResult(result, true));
+        });
+        aboutCard.addView(checkUpdBtn, UiKit.marginTop(this, 4));
+
         TextView obtText = UiKit.createBodyText(this, getString(R.string.cfg_about_obtainium));
-        obtText.setPadding(0, UiKit.dp(this, 6), 0, 0);
+        obtText.setPadding(0, UiKit.dp(this, 10), 0, 0);
         aboutCard.addView(obtText);
 
         Button ghBtn = UiKit.createSecondaryButton(this, getString(R.string.cfg_btn_github));
@@ -954,9 +1155,20 @@ public class MainActivity extends Activity {
         LinearLayout card = UiKit.createCard(this);
         card.addView(UiKit.createSectionTitle(this, getString(R.string.section_history_full)));
 
+        historySearchInput = UiKit.createInput(this, getString(R.string.search_hint));
+        historySearchInput.setInputType(InputType.TYPE_CLASS_TEXT);
+        historySearchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                refreshFullHistory();
+            }
+        });
+        card.addView(historySearchInput, UiKit.marginBottom(this, 10));
+
         fullHistoryContainer = new LinearLayout(this);
         fullHistoryContainer.setOrientation(LinearLayout.VERTICAL);
-        card.addView(fullHistoryContainer, UiKit.marginTop(this, 6));
+        card.addView(fullHistoryContainer, UiKit.marginTop(this, 2));
 
         col.addView(card);
         return col;
@@ -1017,10 +1229,154 @@ public class MainActivity extends Activity {
 
     // ==================== REFRESH HELPERS ====================
 
+    private String getAppVersionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "1.6";
+        }
+    }
+
+    private void checkPostUpdateNotice() {
+        try {
+            int currentCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            int lastSeen = prefs.getLastSeenVersionCode();
+            if (lastSeen > 0 && currentCode > lastSeen) {
+                Toast.makeText(this, getString(R.string.toast_updated_welcome, getAppVersionName()), Toast.LENGTH_LONG).show();
+            }
+            if (currentCode != lastSeen) {
+                prefs.setLastSeenVersionCode(currentCode);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void handleUpdateResult(UpdateChecker.UpdateResult result, boolean manual) {
+        if (result == null) return;
+        if (!result.success) {
+            if (manual) {
+                Toast.makeText(this, getString(R.string.toast_update_error), Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+        latestUpdateResult = result;
+        if (result.updateAvailable) {
+            boolean ignored = !manual && result.latestTag.equals(prefs.getIgnoredUpdateTag());
+            if (!ignored) {
+                updateBannerTitle.setText(getString(R.string.update_banner_title, result.latestTag));
+                updateBannerCard.setVisibility(View.VISIBLE);
+            }
+            if (manual) {
+                Toast.makeText(this, getString(R.string.toast_update_found, result.latestTag), Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            updateBannerCard.setVisibility(View.GONE);
+            if (manual) {
+                Toast.makeText(this, getString(R.string.toast_up_to_date, getAppVersionName()), Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void copyToClipboard(String text) {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("phone", text));
+            Toast.makeText(this, getString(R.string.toast_copied, text), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void startInAppUpdate() {
+        if (latestUpdateResult == null || latestUpdateResult.downloadUrl.isEmpty()) {
+            openUrl(UpdateChecker.FALLBACK_RELEASES_URL);
+            return;
+        }
+        String dlUrl = latestUpdateResult.downloadUrl;
+        if (!dlUrl.endsWith(".apk")) {
+            openUrl(dlUrl);
+            return;
+        }
+
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            new AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.update_perm_title))
+                    .setMessage(getString(R.string.update_perm_msg))
+                    .setPositiveButton(getString(R.string.update_perm_open), (d, w) -> {
+                        try {
+                            Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                            permIntent.setData(Uri.parse("package:" + getPackageName()));
+                            startActivity(permIntent);
+                        } catch (Exception e) {
+                            openUrl(dlUrl);
+                        }
+                    })
+                    .setNeutralButton(getString(R.string.btn_update_browser), (d, w) -> openUrl(dlUrl))
+                    .setNegativeButton(getString(R.string.cfg_cancel), null)
+                    .show();
+            return;
+        }
+
+        TextView progressMsg = new TextView(this);
+        progressMsg.setText(getString(R.string.update_downloading));
+        progressMsg.setPadding(UiKit.dp(this, 22), UiKit.dp(this, 16), UiKit.dp(this, 22), UiKit.dp(this, 8));
+        progressMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+
+        AlertDialog progressDialog = new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.update_banner_title, latestUpdateResult.latestTag))
+                .setView(progressMsg)
+                .setNeutralButton(getString(R.string.btn_update_browser), (d, w) -> openUrl(dlUrl))
+                .setCancelable(false)
+                .show();
+
+        UpdateChecker.downloadAndVerifyApkAsync(
+                this,
+                dlUrl,
+                latestUpdateResult.expectedSha256,
+                getAppVersionName(),
+                new UpdateChecker.DownloadCallback() {
+                    @Override
+                    public void onProgress(int percent, boolean verifying) {
+                        if (isFinishing() || isDestroyed()) return;
+                        progressMsg.setText(verifying
+                                ? getString(R.string.update_verifying)
+                                : getString(R.string.update_downloading_pct, percent));
+                    }
+
+                    @Override
+                    public void onComplete(boolean success, boolean hashMismatch) {
+                        if (isFinishing() || isDestroyed()) return;
+                        try {
+                            progressDialog.dismiss();
+                        } catch (Exception ignored) {
+                        }
+                        if (hashMismatch) {
+                            Toast.makeText(MainActivity.this, getString(R.string.update_hash_mismatch), Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        if (!success) {
+                            Toast.makeText(MainActivity.this, getString(R.string.update_download_error), Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        try {
+                            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                            installIntent.setDataAndType(
+                                    ApkUpdateProvider.CONTENT_URI,
+                                    "application/vnd.android.package-archive");
+                            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(installIntent);
+                            Toast.makeText(MainActivity.this, getString(R.string.update_install_launched), Toast.LENGTH_LONG).show();
+                        } catch (Exception e) {
+                            openUrl(dlUrl);
+                        }
+                    }
+                }
+        );
+    }
+
     private void refreshStatus() {
         RoleManager roleManager = getSystemService(RoleManager.class);
         boolean isDefault = roleManager != null
                 && roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING);
+        boolean paused = prefs.isTemporarilyPaused();
 
         if (!isDefault) {
             roleStatusText.setText(getString(R.string.role_inactive_text));
@@ -1028,18 +1384,115 @@ public class MainActivity extends Activity {
             roleButton.setText(getString(R.string.role_button_inactive));
             roleButton.setTextColor(Color.WHITE);
             roleButton.setBackground(UiKit.roundedBg(this, UiKit.COLOR_ACCENT, UiKit.COLOR_ACCENT, 10));
+            UiKit.updateStatusPill(this, headerStatusPill, getString(R.string.status_pill_off),
+                    UiKit.COLOR_RED, UiKit.COLOR_RED_SOFT, UiKit.COLOR_RED, UiKit.COLOR_RED_TEXT);
         } else if (!prefs.isEnabled()) {
             roleStatusText.setText(getString(R.string.role_paused_text));
             roleStatusText.setTextColor(UiKit.COLOR_AMBER_TEXT);
             roleButton.setText(getString(R.string.role_button_paused));
             roleButton.setTextColor(UiKit.COLOR_BTN_SECONDARY_TEXT);
             roleButton.setBackground(UiKit.roundedBg(this, UiKit.COLOR_BTN_SECONDARY, UiKit.COLOR_BORDER, 10));
+            UiKit.updateStatusPill(this, headerStatusPill, getString(R.string.status_pill_off),
+                    UiKit.COLOR_RED, UiKit.COLOR_RED_SOFT, UiKit.COLOR_RED, UiKit.COLOR_RED_TEXT);
+        } else if (paused) {
+            roleStatusText.setText(getString(R.string.pause_active_msg, prefs.getPauseUntilFormatted()));
+            roleStatusText.setTextColor(UiKit.COLOR_AMBER_TEXT);
+            roleButton.setText(getString(R.string.role_button_paused));
+            roleButton.setTextColor(UiKit.COLOR_BTN_SECONDARY_TEXT);
+            roleButton.setBackground(UiKit.roundedBg(this, UiKit.COLOR_BTN_SECONDARY, UiKit.COLOR_BORDER, 10));
+            UiKit.updateStatusPill(this, headerStatusPill, getString(R.string.status_pill_paused),
+                    Color.parseColor("#F59E0B"),
+                    UiKit.isDarkTheme ? Color.parseColor("#451A03") : Color.parseColor("#FEF3C7"),
+                    Color.parseColor("#F59E0B"), UiKit.COLOR_AMBER_TEXT);
         } else {
             roleStatusText.setText(getString(R.string.role_active_text));
             roleStatusText.setTextColor(UiKit.isDarkTheme ? Color.parseColor("#4ADE80") : UiKit.COLOR_GREEN);
             roleButton.setText(getString(R.string.role_button_active));
             roleButton.setTextColor(UiKit.isDarkTheme ? Color.WHITE : UiKit.COLOR_GREEN_TEXT);
             roleButton.setBackground(UiKit.roundedBg(this, UiKit.COLOR_GREEN_SOFT, UiKit.COLOR_GREEN, 10));
+            UiKit.updateStatusPill(this, headerStatusPill, getString(R.string.status_pill_active),
+                    UiKit.COLOR_GREEN, UiKit.COLOR_GREEN_SOFT, UiKit.COLOR_GREEN,
+                    UiKit.isDarkTheme ? Color.parseColor("#4ADE80") : UiKit.COLOR_GREEN_TEXT);
+        }
+    }
+
+    private void refreshPauseSection() {
+        if (pauseActionContainer == null) return;
+        pauseActionContainer.removeAllViews();
+
+        if (!prefs.isEnabled()) {
+            pauseActionContainer.setVisibility(View.GONE);
+            return;
+        }
+        pauseActionContainer.setVisibility(View.VISIBLE);
+
+        if (prefs.isTemporarilyPaused()) {
+            TextView msg = UiKit.createLabel(this, getString(R.string.pause_active_msg, prefs.getPauseUntilFormatted()));
+            msg.setTextColor(UiKit.COLOR_AMBER_TEXT);
+            pauseActionContainer.addView(msg);
+
+            Button resumeBtn = UiKit.createButton(this, getString(R.string.btn_resume_now), UiKit.COLOR_GREEN);
+            resumeBtn.setOnClickListener(v -> {
+                prefs.clearPause();
+                refreshStatus();
+                refreshPauseSection();
+                Toast.makeText(this, getString(R.string.toast_resumed), Toast.LENGTH_SHORT).show();
+            });
+            pauseActionContainer.addView(resumeBtn, UiKit.marginTop(this, 6));
+        } else {
+            pauseActionContainer.addView(UiKit.createBodyText(this, getString(R.string.pause_section_label)));
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+
+            Button p30 = UiKit.createSecondaryButton(this, getString(R.string.btn_pause_30m));
+            p30.setOnClickListener(v -> {
+                prefs.setPauseForMinutes(30);
+                refreshStatus();
+                refreshPauseSection();
+                Toast.makeText(this, getString(R.string.toast_paused_until, prefs.getPauseUntilFormatted()), Toast.LENGTH_SHORT).show();
+            });
+            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp1.rightMargin = UiKit.dp(this, 8);
+            row.addView(p30, lp1);
+
+            Button p60 = UiKit.createSecondaryButton(this, getString(R.string.btn_pause_1h));
+            p60.setOnClickListener(v -> {
+                prefs.setPauseForMinutes(60);
+                refreshStatus();
+                refreshPauseSection();
+                Toast.makeText(this, getString(R.string.toast_paused_until, prefs.getPauseUntilFormatted()), Toast.LENGTH_SHORT).show();
+            });
+            row.addView(p60, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            pauseActionContainer.addView(row, UiKit.marginTop(this, 6));
+        }
+    }
+
+    private void refreshScheduleControls() {
+        if (scheduleDaysFlow != null) {
+            scheduleDaysFlow.removeAllViews();
+            int[] calDays = {
+                    Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY,
+                    Calendar.THURSDAY, Calendar.FRIDAY, Calendar.SATURDAY, Calendar.SUNDAY
+            };
+            int[] dayLabels = {
+                    R.string.day_mon, R.string.day_tue, R.string.day_wed,
+                    R.string.day_thu, R.string.day_fri, R.string.day_sat, R.string.day_sun
+            };
+            for (int i = 0; i < calDays.length; i++) {
+                final int dayConst = calDays[i];
+                boolean active = prefs.isScheduleDayActive(dayConst);
+                scheduleDaysFlow.addView(UiKit.createSelectableChip(
+                        this, getString(dayLabels[i]), active, v -> {
+                            prefs.toggleScheduleDay(dayConst);
+                            refreshScheduleControls();
+                        }));
+            }
+        }
+        if (scheduleTimelineContainer != null) {
+            scheduleTimelineContainer.removeAllViews();
+            scheduleTimelineContainer.addView(
+                    UiKit.createScheduleTimeline(this, prefs.getScheduleStart(), prefs.getScheduleEnd()));
         }
     }
 
@@ -1047,6 +1500,15 @@ public class MainActivity extends Activity {
         todayCountText.setText(String.valueOf(prefs.getBlockedTodayCount()));
         weekCountText.setText(String.valueOf(prefs.getBlockedLast7DaysCount()));
         totalCountText.setText(String.valueOf(prefs.getTotalBlockedCount()));
+        if (weeklyChartContainer != null) {
+            weeklyChartContainer.removeAllViews();
+            weeklyChartContainer.addView(UiKit.createWeeklyBarChart(this, prefs.getLast7DaysBreakdown()));
+        }
+        if (reasonBarsContainer != null) {
+            reasonBarsContainer.removeAllViews();
+            reasonBarsContainer.addView(UiKit.createReasonBars(
+                    this, prefs.getBlockReasonBreakdown(), getString(R.string.chart_no_data)));
+        }
         String last = prefs.getLastScreenedInfo();
         if (last.isEmpty()) {
             lastScreenedText.setText(getString(R.string.stats_last_none));
@@ -1094,58 +1556,88 @@ public class MainActivity extends Activity {
     }
 
     private void refreshFullHistory() {
-        populateBlockedList(fullHistoryContainer);
+        String q = historySearchInput != null ? historySearchInput.getText().toString().trim() : "";
+        populateBlockedList(fullHistoryContainer, q);
     }
 
-    private void populateBlockedList(LinearLayout container) {
+    private void populateBlockedList(LinearLayout container, String filterQuery) {
         if (container == null) return;
         container.removeAllViews();
         List<SpamPrefs.BlockedRecord> list = prefs.getBlockedHistory();
-        if (list.isEmpty()) {
-            container.addView(UiKit.createBodyText(this, getString(R.string.history_empty)));
-            return;
-        }
+        String q = filterQuery == null ? "" : filterQuery.toLowerCase(Locale.getDefault());
+        int shown = 0;
+
         for (SpamPrefs.BlockedRecord rec : list) {
+            if (!q.isEmpty()) {
+                String hay = (rec.number + " " + rec.reason + " " + rec.time).toLowerCase(Locale.getDefault());
+                if (!hay.contains(q)) continue;
+            }
+            shown++;
             LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setOrientation(LinearLayout.VERTICAL);
             row.setPadding(UiKit.dp(this, 10), UiKit.dp(this, 10), UiKit.dp(this, 10), UiKit.dp(this, 10));
             row.setBackground(UiKit.roundedBg(this, UiKit.COLOR_INPUT, UiKit.COLOR_BORDER, 8));
-
-            LinearLayout info = new LinearLayout(this);
-            info.setOrientation(LinearLayout.VERTICAL);
 
             TextView numView = new TextView(this);
             numView.setText(rec.number + "  •  " + rec.time);
             numView.setTextColor(UiKit.COLOR_TEXT);
             numView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             numView.setTypeface(Typeface.DEFAULT_BOLD);
-            info.addView(numView);
+            row.addView(numView);
 
             TextView reasonView = new TextView(this);
             reasonView.setText(rec.reason);
             reasonView.setTextColor(UiKit.COLOR_RED_TEXT);
             reasonView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            info.addView(reasonView);
-
-            row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            row.addView(reasonView);
 
             if (!SpamPrefs.digitsOnly(rec.number).isEmpty()) {
+                LinearLayout actions = new LinearLayout(this);
+                actions.setOrientation(LinearLayout.HORIZONTAL);
+
                 Button allowBtn = UiKit.createSmallButton(this, getString(R.string.btn_allow), UiKit.COLOR_GREEN);
                 allowBtn.setOnClickListener(v -> {
                     prefs.addToWhitelist(rec.number);
                     refreshListChips();
                     Toast.makeText(this, getString(R.string.toast_added_whitelist, rec.number), Toast.LENGTH_SHORT).show();
                 });
-                row.addView(allowBtn);
+                LinearLayout.LayoutParams a1 = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                a1.rightMargin = UiKit.dp(this, 6);
+                actions.addView(allowBtn, a1);
+
+                Button blockBtn = UiKit.createSmallButton(this, getString(R.string.btn_block), UiKit.COLOR_RED);
+                blockBtn.setOnClickListener(v -> {
+                    prefs.addToBlacklist(rec.number);
+                    refreshListChips();
+                    Toast.makeText(this, getString(R.string.toast_added_blacklist, rec.number), Toast.LENGTH_SHORT).show();
+                });
+                LinearLayout.LayoutParams a2 = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                a2.rightMargin = UiKit.dp(this, 6);
+                actions.addView(blockBtn, a2);
+
+                Button copyBtn = UiKit.createSmallButton(this, getString(R.string.btn_copy), UiKit.COLOR_BTN_SECONDARY);
+                copyBtn.setTextColor(UiKit.COLOR_BTN_SECONDARY_TEXT);
+                copyBtn.setOnClickListener(v -> copyToClipboard(rec.number));
+                actions.addView(copyBtn);
+
+                row.addView(actions, UiKit.marginTop(this, 8));
             }
 
             container.addView(row, UiKit.marginBottom(this, 8));
+        }
+
+        if (shown == 0) {
+            container.addView(UiKit.createBodyText(this, getString(R.string.history_empty)));
         }
     }
 
     private void refreshPrefixChips() {
         List<String> active = prefs.getPrefixes();
+        if (activePrefixesLabel != null) {
+            activePrefixesLabel.setText(getString(R.string.rule_prefixes_active) + " (" + active.size() + ")");
+        }
 
         recPrefixesFlow.removeAllViews();
         for (String[] item : RECOMMENDED_PREFIXES) {
@@ -1201,37 +1693,52 @@ public class MainActivity extends Activity {
     }
 
     private void refreshListChips() {
+        String q = listsSearchInput != null ? listsSearchInput.getText().toString().trim().toLowerCase(Locale.getDefault()) : "";
+
         List<String> black = prefs.getBlacklist();
+        if (blacklistTitleView != null) {
+            blacklistTitleView.setText(getString(R.string.blacklist_title) + " (" + black.size() + ")");
+        }
         blacklistFlow.removeAllViews();
-        if (black.isEmpty()) {
+        int blackShown = 0;
+        for (String num : black) {
+            if (!q.isEmpty() && !num.toLowerCase(Locale.getDefault()).contains(q)) continue;
+            blackShown++;
+            blacklistFlow.addView(UiKit.createRemovableChip(
+                    this, num, UiKit.COLOR_RED_SOFT, UiKit.COLOR_RED, UiKit.COLOR_RED_TEXT, v -> {
+                        prefs.removeFromBlacklist(num);
+                        refreshListChips();
+                        Toast.makeText(this, getString(R.string.toast_removed, num), Toast.LENGTH_SHORT).show();
+                    }));
+        }
+        if (blackShown == 0) {
             blacklistFlow.addView(UiKit.createBodyText(this, getString(R.string.blacklist_empty)));
-        } else {
-            for (String num : black) {
-                blacklistFlow.addView(UiKit.createRemovableChip(
-                        this, num, UiKit.COLOR_RED_SOFT, UiKit.COLOR_RED, UiKit.COLOR_RED_TEXT, v -> {
-                            prefs.removeFromBlacklist(num);
-                            refreshListChips();
-                            Toast.makeText(this, getString(R.string.toast_removed, num), Toast.LENGTH_SHORT).show();
-                        }));
-            }
         }
 
         List<String> white = prefs.getWhitelist();
+        if (whitelistTitleView != null) {
+            whitelistTitleView.setText(getString(R.string.whitelist_title) + " (" + white.size() + ")");
+        }
         whitelistFlow.removeAllViews();
-        if (white.isEmpty()) {
+        int whiteShown = 0;
+        for (String num : white) {
+            if (!q.isEmpty() && !num.toLowerCase(Locale.getDefault()).contains(q)) continue;
+            whiteShown++;
+            whitelistFlow.addView(UiKit.createRemovableChip(
+                    this, num, UiKit.COLOR_GREEN_SOFT, UiKit.COLOR_GREEN, UiKit.COLOR_GREEN_TEXT, v -> {
+                        prefs.removeFromWhitelist(num);
+                        refreshListChips();
+                        Toast.makeText(this, getString(R.string.toast_removed, num), Toast.LENGTH_SHORT).show();
+                    }));
+        }
+        if (whiteShown == 0) {
             whitelistFlow.addView(UiKit.createBodyText(this, getString(R.string.whitelist_empty)));
-        } else {
-            for (String num : white) {
-                whitelistFlow.addView(UiKit.createRemovableChip(
-                        this, num, UiKit.COLOR_GREEN_SOFT, UiKit.COLOR_GREEN, UiKit.COLOR_GREEN_TEXT, v -> {
-                            prefs.removeFromWhitelist(num);
-                            refreshListChips();
-                            Toast.makeText(this, getString(R.string.toast_removed, num), Toast.LENGTH_SHORT).show();
-                        }));
-            }
         }
 
-        populateBlockedList(listsBlockedContainer);
+        if (blockedListTitleView != null) {
+            blockedListTitleView.setText(getString(R.string.blocked_list_title) + " (" + prefs.getBlockedHistory().size() + ")");
+        }
+        populateBlockedList(listsBlockedContainer, q);
     }
 
     private void refreshAppearanceChips() {

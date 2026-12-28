@@ -1,1 +1,1 @@
-Offline, 0-permission Android call spam blocker using CallScreeningService.
+Lightweight, open-source Android call spam blocker with offline screening & no contacts access.

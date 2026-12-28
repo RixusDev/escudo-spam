@@ -240,6 +240,53 @@ public class SpamRulesEngineTest {
         assertTrue("blacklist STILL blocks during work hours",
                 SpamRulesEngine.evaluate(scheduleRules, "+5511900001234", false, false, true).shouldBlock);
 
+        // 11. v1.6: Temporary pause
+        assertTrue("paused allows blacklisted number",
+                !SpamRulesEngine.evaluate(scheduleRules, "+5511900001234", false, false, false, true).shouldBlock);
+        assertEquals("paused reasonCode", SpamRulesEngine.ReasonCode.PAUSED,
+                SpamRulesEngine.evaluate(scheduleRules, "+5511900001234", false, false, false, true).reasonCode);
+
+        // 12. v1.6: Weekdays schedule bitmask (Mon-Fri = 62)
+        int monFri = SpamRulesEngine.DEFAULT_WORKDAYS_MASK;
+        assertTrue("Monday 09:00 active in Mon-Fri",
+                SpamRulesEngine.isWithinSchedule(2, 540, 480, 1080, monFri));
+        assertTrue("Sunday 09:00 NOT active in Mon-Fri",
+                !SpamRulesEngine.isWithinSchedule(1, 540, 480, 1080, monFri));
+        assertTrue("Saturday 09:00 NOT active in Mon-Fri",
+                !SpamRulesEngine.isWithinSchedule(7, 540, 480, 1080, monFri));
+
+        // 13. v1.6: Wildcards (*) in prefixes and lists
+        assertTrue("wildcard 11999* matches 11999123456",
+                SpamRulesEngine.matchesWildcard("11999123456", "11999*"));
+        assertTrue("wildcard *4004* matches 1140049999",
+                SpamRulesEngine.matchesWildcard("1140049999", "*4004*"));
+        assertTrue("wildcard *4004* does not match 11988887777",
+                !SpamRulesEngine.matchesWildcard("11988887777", "*4004*"));
+        assertEquals("patternSanitize keeps digits and *", "11999*",
+                SpamRulesEngine.patternSanitize("+11 999**"));
+        assertEquals("patternSanitize rejects star-only", "",
+                SpamRulesEngine.patternSanitize("***"));
+
+        SpamRulesEngine.Rules wildcardRules = new SpamRulesEngine.Rules(
+                true, false, true,
+                Collections.singletonList("*4004*"),
+                Collections.emptyList(),
+                Collections.singletonList("11999*"),
+                Collections.singletonList("11999000000")
+        );
+        assertTrue("wildcard prefix blocks +551140041234",
+                SpamRulesEngine.evaluate(wildcardRules, "+551140041234", false).shouldBlock);
+        assertTrue("wildcard blacklist blocks 11999888777",
+                SpamRulesEngine.evaluate(wildcardRules, "11999888777", false).shouldBlock);
+        assertTrue("exact whitelist beats wildcard blacklist",
+                !SpamRulesEngine.evaluate(wildcardRules, "11999000000", false).shouldBlock);
+
+        // 14. v1.6: SemVer comparison
+        assertTrue("v1.6 > v1.5", SpamRulesEngine.compareVersions("v1.6", "1.5") > 0);
+        assertTrue("v1.10 > v1.9", SpamRulesEngine.compareVersions("v1.10", "v1.9") > 0);
+        assertTrue("v1.5 == 1.5.0", SpamRulesEngine.compareVersions("v1.5", "1.5.0") == 0);
+        assertTrue("v1.4.1 < v1.5", SpamRulesEngine.compareVersions("v1.4.1", "v1.5") < 0);
+
         System.out.println("SpamRulesEngineTest: " + passed + " passed, " + failed + " failed.");
         if (failed > 0) {
             System.exit(1);

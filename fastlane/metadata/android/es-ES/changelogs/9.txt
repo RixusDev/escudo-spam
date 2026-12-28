@@ -1,0 +1,7 @@
+- Actualizador integrado vía GitHub Releases (comprobación automática 24h con ETag desactivable, novedades y descarga con verificación SHA-256)
+- Iconos vectoriales en la barra inferior e indicador de estado en la cabecera (Activo/Pausado/Apagado)
+- Gráfico interactivo de barras de 7 días y barras horizontales de motivos de bloqueo
+- Pausa temporal (30 min / 1 hora con reactivación automática)
+- Días de la semana (Lun–Dom) y línea de tiempo visual de 24h en horario laboral
+- Modo Solo silenciar vs. rechazar al instante + comodines (*) en reglas y listas
+- Búsqueda en tiempo real en Listas/Historial, botones Permitir/Bloquear/Copiar y número normalizado en Simulador

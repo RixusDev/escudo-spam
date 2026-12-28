@@ -39,9 +39,10 @@ public class SpamEvaluator {
         boolean presentationPrivate = presentation == TelecomManager.PRESENTATION_RESTRICTED
                 || presentation == TelecomManager.PRESENTATION_UNKNOWN;
         boolean inSchedule = prefs.isNowInScheduleWindow();
+        boolean isPaused = prefs.isTemporarilyPaused();
 
         SpamRulesEngine.Result result = SpamRulesEngine.evaluate(
-                rules, rawNumber, presentationPrivate, isRepeatCaller, inSchedule);
+                rules, rawNumber, presentationPrivate, isRepeatCaller, inSchedule, isPaused);
         return new Result(result.shouldBlock, formatReason(localized, result));
     }
 
@@ -49,6 +50,8 @@ public class SpamEvaluator {
         switch (result.reasonCode) {
             case DISABLED:
                 return context.getString(R.string.reason_disabled);
+            case PAUSED:
+                return context.getString(R.string.reason_paused);
             case PRIVATE_BLOCKED:
                 return context.getString(R.string.reason_private_blocked);
             case PRIVATE_ALLOWED:

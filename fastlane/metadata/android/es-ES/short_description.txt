@@ -1,1 +1,1 @@
-Bloqueador de llamadas spam 100% sin conexión y con 0 permisos para Android.
+Bloqueador de spam ligero y abierto para Android con filtrado sin conexión y sin acceso a contactos.

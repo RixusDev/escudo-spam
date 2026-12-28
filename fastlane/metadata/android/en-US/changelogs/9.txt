@@ -1,0 +1,7 @@
+- Built-in GitHub Releases updater (24h ETag auto-check toggle, changelog viewer, in-app download with SHA-256 verification)
+- Vector icons in bottom navigation bar and header status pill (Active/Paused/Off)
+- Interactive 7-day bar chart (tap bars for daily total) and Top block reasons horizontal bars
+- Temporary pause (30 min / 1 hour with auto-resume)
+- Work hours weekday chips (Mon–Sun) + 24h visual timeline
+- Silence-only mode vs. immediate reject + wildcard (*) rules in prefixes & lists
+- Real-time search in Lists & History, Allow/Block/Copy buttons, and normalized number in Simulator

@@ -1,1 +1,1 @@
-Bloqueador offline de chamadas de spam para Android com 0 permissões.
+Bloqueador de spam leve e aberto para Android com triagem offline e sem acesso a contatos.

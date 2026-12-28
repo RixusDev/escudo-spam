@@ -29,13 +29,18 @@ public class SpamCallScreeningService extends CallScreeningService {
             prefs.incrementBlockedCounters();
             prefs.recordLastScreened(true);
             prefs.addBlockedRecord(rawNumber, result.reason);
-            CallResponse response = new CallResponse.Builder()
-                    .setDisallowCall(true)
-                    .setRejectCall(true)
-                    .setSkipNotification(prefs.isSkipNotification())
-                    .setSkipCallLog(prefs.isSkipCallLog())
-                    .build();
-            respondToCall(callDetails, response);
+            CallResponse.Builder builder = new CallResponse.Builder();
+            if (prefs.isSilenceOnly()) {
+                builder.setDisallowCall(false)
+                        .setRejectCall(false)
+                        .setSilenceCall(true);
+            } else {
+                builder.setDisallowCall(true)
+                        .setRejectCall(true)
+                        .setSkipNotification(prefs.isSkipNotification())
+                        .setSkipCallLog(prefs.isSkipCallLog());
+            }
+            respondToCall(callDetails, builder.build());
         } else {
             prefs.recordLastScreened(false);
             respondAllow(callDetails);
